@@ -1,25 +1,27 @@
-// src/pacienti/pacienti.service.ts (varianta lucrarii 3)
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
 
-export interface Pacient {
-  id: number;
-  nume: string;
-  prenume: string;
-}
-
+// Logica modulului de pacienti: datele vin din baza de date, prin Prisma.
 @Injectable()
 export class PacientiService {
-  private readonly pacienti: Pacient[] = [
-    { id: 1, nume: 'Matei', prenume: 'Ion' },
-    { id: 2, nume: 'Rusu', prenume: 'Elena' },
-  ];
+  constructor(private readonly prisma: PrismaService) {}
 
-  lista(): Pacient[] {
-    return this.pacienti;
+  lista() {
+    return this.prisma.pacienti.findMany({ orderBy: { id: 'asc' } });
   }
 
-  unul(id: number): Pacient {
-    const p = this.pacienti.find((x) => x.id === id);
+  // fisa pacientului: medicul, dispozitivele (cu parametrii masurati) si consultatiile
+  async unul(id: number) {
+    const p = await this.prisma.pacienti.findUnique({
+      where: { id },
+      include: {
+        medici: true,
+        dispozitive: {
+          include: { dispozitiv_parametri: { include: { parametri: true } } },
+        },
+        consultatii: { orderBy: { data_consultatie: 'desc' } },
+      },
+    });
     if (!p) throw new NotFoundException(`Pacientul ${id} nu exista`);
     return p;
   }

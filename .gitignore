@@ -21,3 +21,5 @@ Thumbs.db
 .agents/
 .claude/
 AGENTS.md
+.windsurf/
+skills-lock.json

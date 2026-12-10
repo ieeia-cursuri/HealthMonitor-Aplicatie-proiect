@@ -1,0 +1,4 @@
+# secretele locale nu se pun in Git (modelul lor este .env.example)
+.env
+# codul generat de "prisma generate"
+/src/generated/

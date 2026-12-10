@@ -1,3 +1,5 @@
+import 'dotenv/config';
+import './common/bigint-json.js';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 

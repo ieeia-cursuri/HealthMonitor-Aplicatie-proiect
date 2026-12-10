@@ -9,7 +9,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-01` – Mediul de lucru: `simulator/` cu primul program TypeScript
 - [x] `etapa-02` – POO în TypeScript: simulatorul de senzori
 - [x] `etapa-03` – Primul server NestJS: `api/`
-- [ ] `etapa-04` – Prisma
+- [x] `etapa-04` – Prisma
 - [ ] `etapa-05` – CRUD, validare, Swagger
 - [ ] `etapa-06` – Ingestia măsurătorilor: `sql/08_drepturi_api.sql`, `POST /api/masuratori`
 - [ ] `etapa-07` – Rapoarte și teste automate
@@ -55,3 +55,13 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 
 - Introducere, Figura 1: diagrama a fost înlocuită (decizia 11).
 - Lucrarea 1.3: în loc de „containerul proiectului HealthMonitor DB”, baza pornește din acest repository (decizia 2).
+- Lucrarea 1: îndrumarul rulează `npx tsc --noEmit` fără `tsconfig.json`. Lecția adaugă `simulator/tsconfig.json`, iar scripturile npm sunt `verifica` și `test`. Versiunile sunt fixate: `typescript@7`, `@types/node@24`.
+- Lucrarea 2: testele unitare ale simulatorului (Vitest 4, ceas simulat) sunt o adăugire față de îndrumar, cerută de regula comună „teste la fiecare etapă”.
+- Lucrarea 3: generatorul NestJS 12 adaugă `@nestjs/observe` (telemetrie către un serviciu extern, legată în `app.module.ts`/`main.ts`), `@nestjs/mau` (scriptul `deploy`) și instrucțiuni pentru asistenți AI (`AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`).
+  - Le scoatem, iar lecția explică de ce.
+  - `.gitignore` exclude fișierele asistenților. Testul `03_api` verifică lipsa telemetriei.
+  - Exemplul „Hello World” (`app.controller/service`) este șters.
+  - Proiectul `api/` rămâne la TypeScript 6, fixat de generatorul NestJS.
+- Lucrarea 4: fișierul de configurare Prisma se numește `prisma7.config.ts`, cum îl creează `prisma init` 7.10. `prisma init` adaugă și el instrucțiuni pentru asistenți (`.windsurf/`, `skills-lock.json`), excluse din Git.
+  - Funcția `toJSON` pentru `BigInt` stă în `src/common/bigint-json.ts`, importat de `main.ts` și de teste. În îndrumar este doar în `main.ts`, iar testele nu o aveau.
+  - `pretest`/`prebuild` rulează `prisma generate`, pentru că `src/generated/` nu este în Git.

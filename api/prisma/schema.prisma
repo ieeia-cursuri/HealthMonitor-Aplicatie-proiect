@@ -1,0 +1,128 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model alarme {
+  id             BigInt     @id(map: "pk_alarme") @default(autoincrement())
+  masuratoare_id BigInt     @unique(map: "uk_alarme_mas")
+  tip            String     @db.VarChar(12)
+  generata_la    DateTime   @default(now()) @db.Timestamptz(6)
+  confirmata_de  Int?
+  confirmata_la  DateTime?  @db.Timestamptz(6)
+  masuratori     masuratori @relation(fields: [masuratoare_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_alarme_mas")
+  medici         medici?    @relation(fields: [confirmata_de], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_alarme_medic")
+}
+
+model audit_pacienti {
+  id            BigInt   @id(map: "pk_audit_pacienti") @default(autoincrement())
+  pacient_id    Int
+  operatie      String   @db.VarChar(6)
+  utilizator    String   @default(dbgenerated("CURRENT_USER"))
+  moment        DateTime @default(now()) @db.Timestamptz(6)
+  valoare_veche Json?
+  valoare_noua  Json?
+}
+
+model consultatii {
+  id               Int      @id(map: "pk_consultatii") @default(autoincrement())
+  pacient_id       Int
+  medic_id         Int
+  data_consultatie DateTime @default(now()) @db.Timestamptz(6)
+  diagnostic       String?  @db.VarChar(200)
+  observatii       String?
+  medici           medici   @relation(fields: [medic_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_cons_medic")
+  pacienti         pacienti @relation(fields: [pacient_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cons_pacient")
+}
+
+model dispozitiv_parametri {
+  dispozitiv_id Int
+  parametru_id  Int
+  dispozitive   dispozitive @relation(fields: [dispozitiv_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_dp_disp")
+  parametri     parametri   @relation(fields: [parametru_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_dp_param")
+
+  @@id([dispozitiv_id, parametru_id], map: "pk_disp_param")
+}
+
+model dispozitive {
+  id                   Int                    @id(map: "pk_dispozitive") @default(autoincrement())
+  serie                String                 @unique(map: "uk_dispozitive_serie") @db.VarChar(20)
+  model                String                 @db.VarChar(50)
+  producator           String?                @db.VarChar(50)
+  data_instalare       DateTime?              @db.Date
+  pacient_id           Int?
+  activ                Boolean                @default(true)
+  dispozitiv_parametri dispozitiv_parametri[]
+  pacienti             pacienti?              @relation(fields: [pacient_id], references: [id], onUpdate: NoAction, map: "fk_dispozitive_pac")
+  masuratori           masuratori[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model masuratori {
+  id             BigInt      @id(map: "pk_masuratori") @default(autoincrement())
+  pacient_id     Int
+  dispozitiv_id  Int
+  parametru_id   Int
+  valoare        Decimal     @db.Decimal(8, 2)
+  masurat_la     DateTime    @db.Timestamptz(6)
+  inregistrat_la DateTime    @default(now()) @db.Timestamptz(6)
+  alarme         alarme?
+  dispozitive    dispozitive @relation(fields: [dispozitiv_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_mas_dispozitiv")
+  pacienti       pacienti    @relation(fields: [pacient_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_mas_pacient")
+  parametri      parametri   @relation(fields: [parametru_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_mas_parametru")
+
+  @@index([pacient_id, parametru_id, masurat_la(sort: Desc)], map: "ix_mas_pac_param_timp")
+  @@index([masurat_la], map: "ix_mas_timp")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model medici {
+  id           Int           @id(map: "pk_medici") @default(autoincrement())
+  nume         String        @db.VarChar(50)
+  prenume      String        @db.VarChar(50)
+  specialitate String        @db.VarChar(60)
+  email        String        @unique(map: "uk_medici_email") @db.VarChar(100)
+  telefon      String?       @db.VarChar(15)
+  creat_la     DateTime      @default(now()) @db.Timestamptz(6)
+  alarme       alarme[]
+  consultatii  consultatii[]
+  pacienti     pacienti[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model pacienti {
+  id            Int           @id(map: "pk_pacienti") @default(autoincrement())
+  cnp           String        @unique(map: "uk_pacienti_cnp") @db.Char(13)
+  nume          String        @db.VarChar(50)
+  prenume       String        @db.VarChar(50)
+  data_nasterii DateTime      @db.Date
+  sex           String        @db.Char(1)
+  telefon       String?       @db.VarChar(15)
+  adresa        String?       @db.VarChar(200)
+  medic_id      Int
+  creat_la      DateTime      @default(now()) @db.Timestamptz(6)
+  consultatii   consultatii[]
+  dispozitive   dispozitive[]
+  masuratori    masuratori[]
+  medici        medici        @relation(fields: [medic_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_pacienti_medic")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model parametri {
+  id                   Int                    @id(map: "pk_parametri") @default(autoincrement())
+  cod                  String                 @unique(map: "uk_parametri_cod") @db.VarChar(10)
+  denumire             String                 @db.VarChar(60)
+  unitate              String                 @db.VarChar(15)
+  val_min_fizic        Decimal                @db.Decimal(8, 2)
+  val_max_fizic        Decimal                @db.Decimal(8, 2)
+  prag_min             Decimal                @db.Decimal(8, 2)
+  prag_max             Decimal                @db.Decimal(8, 2)
+  dispozitiv_parametri dispozitiv_parametri[]
+  masuratori           masuratori[]
+}

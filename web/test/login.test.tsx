@@ -1,24 +1,9 @@
 // Testele interfetei (lucrarea 9): componentele ruleaza intr-un browser simulat (jsdom),
 // iar functia fetch este inlocuita cu una simulata, deci nu e nevoie de server.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api, EroareApi, token } from '../src/api'
-import App from '../src/App'
-import { AuthProvider } from '../src/auth'
-
-const raspuns = (status: number, corp: object) =>
-  new Response(JSON.stringify(corp), { status, headers: { 'content-type': 'application/json' } })
-
-// aplicatia completa, pornita la adresa data
-const porneste = (adresa: string) =>
-  render(
-    <MemoryRouter initialEntries={[adresa]}>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </MemoryRouter>,
-  )
+import { porneste, raspuns } from './ajutor'
 
 afterEach(() => {
   cleanup()
@@ -63,7 +48,15 @@ describe('autentificarea', () => {
 
   it('autentificat: bara de navigare cu utilizatorul si pagina pacientilor', async () => {
     const utilizator = { id: 1, email: 'admin@clinica.ro', rol: 'ADMIN', medic_id: null }
-    vi.stubGlobal('fetch', vi.fn(async () => raspuns(200, { access_token: 'xyz', utilizator })))
+    // serverul simulat: autentificarea, apoi lista (goala) de pacienti
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url === '/api/auth/login'
+          ? raspuns(200, { access_token: 'xyz', utilizator })
+          : raspuns(200, { date: [], total: 0, pagina: 1, pe_pagina: 10 }),
+      ),
+    )
     porneste('/login')
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'admin@clinica.ro' } })
     fireEvent.change(screen.getByLabelText('Parola'), { target: { value: 'parola123' } })

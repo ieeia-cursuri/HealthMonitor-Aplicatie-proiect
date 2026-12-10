@@ -49,3 +49,95 @@ export async function api<T>(cale: string, optiuni: RequestInit = {}): Promise<T
   }
   return r.status === 204 ? (undefined as T) : r.json()
 }
+
+// ---- datele pacientilor (lucrarea 10) ----
+
+// o pagina dintr-o lista: GET /api/pacienti?cautare=&pagina=&pe_pagina=
+export interface Pagina<T> {
+  date: T[]
+  total: number
+  pagina: number
+  pe_pagina: number
+}
+
+export interface Medic {
+  id: number
+  nume: string
+  prenume: string
+  specialitate: string
+}
+
+export interface Pacient {
+  id: number
+  cnp: string
+  nume: string
+  prenume: string
+  data_nasterii: string // ISO: 1950-03-12T00:00:00.000Z
+  sex: 'M' | 'F'
+  telefon: string | null
+  adresa: string | null
+  medic_id: number
+  medici?: Pick<Medic, 'nume' | 'prenume'> // inclus in lista si in fisa
+}
+
+// pragurile vin ca text: in baza sunt NUMERIC, iar Prisma le trimite ca Decimal
+export interface Parametru {
+  id: number
+  cod: string
+  denumire: string
+  unitate: string
+  prag_min: string
+  prag_max: string
+}
+
+export interface Dispozitiv {
+  id: number
+  serie: string
+  model: string
+  activ: boolean
+  dispozitiv_parametri: { parametri: Parametru }[]
+}
+
+export interface Consultatie {
+  id: number
+  data_consultatie: string
+  diagnostic: string | null
+  observatii: string | null
+}
+
+// fisa pacientului: GET /api/pacienti/:id
+export interface Detaliu extends Pacient {
+  medici: Medic
+  dispozitive: Dispozitiv[]
+  consultatii: Consultatie[]
+}
+
+// GET /api/pacienti/:id/ultimele-valori
+export interface UltimaValoare {
+  cod: string
+  denumire: string
+  unitate: string
+  valoare: number
+  masurat_la: string
+  stare: Stare
+}
+
+// GET /api/pacienti/:id/statistici?zile=N
+export interface StatisticaZi {
+  zi: string // 2026-12-10, ziua din calendarul clinicii
+  cod: string
+  unitate: string
+  nr_valori: number
+  minim: number
+  maxim: number
+  medie: number
+  nr_anormale: number
+}
+
+// Data nasterii este o zi calendaristica (in baza: tipul date), trimisa ca miezul noptii UTC.
+// O afisam in UTC, altfel intr-un fus orar vestic ar aparea ziua anterioara.
+export const dataNasterii = (iso: string) => new Date(iso).toLocaleDateString('ro-RO', { timeZone: 'UTC' })
+
+// Momentul unei masurari, in ora locala: 10.12.2026, 17:30
+export const momentRo = (iso: string) =>
+  new Date(iso).toLocaleString('ro-RO', { dateStyle: 'short', timeStyle: 'short' })

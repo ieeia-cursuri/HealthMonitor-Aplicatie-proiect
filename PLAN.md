@@ -15,7 +15,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-07` – Rapoarte și teste automate
 - [x] `etapa-08` – Autentificare și autorizare: `sql/07_utilizatori.sql`, JWT
 - [x] `etapa-09` – Interfața web: `web/` (Vite, React)
-- [ ] `etapa-10` – Lista și fișa pacientului
+- [x] `etapa-10` – Lista și fișa pacientului
 - [ ] `etapa-11` – Grafice și alarme
 - [ ] `etapa-12` – WebSocket
 - [ ] `etapa-13` – Livrarea cu Docker
@@ -94,3 +94,10 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
   - `AuthProvider` verifică la pornire token-ul salvat (`GET /api/auth/profil`). Așa, un token expirat duce imediat la `/login`, iar verificarea cerută de temă se poate face încă din Lucrarea 9.
   - `index.css` nu este dat în îndrumar; este scris de la zero, cu variabile de culoare.
   - README primește secțiunea „Pornirea aplicației” (serverul, simulatorul, interfața, conturile de test). Lipsea de la Lucrarea 3. Pentru etapele 03–08, pașii pentru server sunt în secțiunile „Testează” ale lecțiilor (`copy .env.example .env`, `npm install`, `npx prisma generate`, `npm run start:dev`).
+- Lucrarea 10: `QueryClient` are `retry: false`: o eroare API (403, 404) apare imediat, fără cele 3 reîncercări implicite.
+  - `logout` golește cache-ul (`queryClient.clear()`), ca un alt utilizator autentificat în aceeași filă să nu vadă datele celui dinainte.
+  - Cheia fișei este `['pacient', id]`, cu `id` număr; îndrumarul folosește `String(id)`. Contează doar ca fișa și formularul să folosească aceeași formă.
+  - Tipurile datelor (`Pagina`, `Pacient`, `Detaliu`, `UltimaValoare`, `StatisticaZi` și altele) sunt în `api.ts`, împreună cu `dataNasterii` și `momentRo`. Data nașterii se afișează în UTC: este o zi calendaristică, nu un moment.
+  - Fișa afișează datele personale, dispozitivele, ultimele valori (la 15 s) și statisticile pe 3 zile. Consultațiile rămân în soluție, ca în Anexa F a îndrumarului.
+  - Formularul: medicul nu poate schimba medicul curant (câmp dezactivat). Pentru medic, crearea dă 403 de la server.
+  - Testele interfeței: `test/ajutor.tsx` (server simulat, utilizator autentificat) și `test/pacienti.test.tsx` (7 teste).

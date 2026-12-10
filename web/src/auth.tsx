@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Navigate } from 'react-router'
 import { api, token, type Utilizator } from './api'
@@ -13,6 +14,7 @@ const CHEIE_UTILIZATOR = 'hm_utilizator'
 
 // Pastreaza utilizatorul autentificat si il face disponibil in toata aplicatia.
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient()
   const [utilizator, setUtilizator] = useState<Utilizator | null>(() => {
     const salvat = localStorage.getItem(CHEIE_UTILIZATOR)
     return salvat && token.citeste() ? JSON.parse(salvat) : null
@@ -38,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     token.sterge()
     localStorage.removeItem(CHEIE_UTILIZATOR)
     setUtilizator(null)
+    queryClient.clear() // datele utilizatorului care iese nu raman in cache
   }
 
   return <AuthContext.Provider value={{ utilizator, login, logout }}>{children}</AuthContext.Provider>

@@ -195,3 +195,123 @@ button.secundar {
   color: var(--rosu);
   background: var(--rosu-fundal);
 }
+
+/* ---- lucrarea 10: liste, fise, formulare ---- */
+
+/* titlul paginii, cu cautarea si butoanele alaturi */
+.titlu {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.titlu h1 {
+  margin: 0;
+  flex: 1;
+}
+
+.titlu input[type='search'] {
+  width: 260px;
+}
+
+/* o legatura care arata ca un buton */
+a.buton {
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  text-decoration: none;
+}
+
+a.buton:hover {
+  background: var(--accent-inchis);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--margine);
+}
+
+th {
+  font-size: 0.85rem;
+  color: var(--text-slab);
+  font-weight: 600;
+}
+
+.card table {
+  background: transparent;
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+.card + .card {
+  margin-top: 1rem;
+}
+
+.paginare {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  color: var(--text-slab);
+}
+
+/* doua carduri alaturate */
+.grila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+
+dt {
+  color: var(--text-slab);
+}
+
+dd {
+  margin: 0;
+}
+
+/* formular pe doua coloane; .lat ocupa toata latimea */
+.formular {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.5rem;
+}
+
+.formular .lat {
+  grid-column: 1 / -1;
+}
+
+.actiuni {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.atentie {
+  color: var(--rosu);
+  font-weight: 600;
+}
+
+.grila > .card {
+  margin-top: 0;
+}

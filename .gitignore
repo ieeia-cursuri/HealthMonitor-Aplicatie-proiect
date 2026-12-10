@@ -17,3 +17,7 @@ coverage/
 .idea/
 Thumbs.db
 .DS_Store
+# instructiuni pentru asistentii AI, adaugate de "nest new" (lucrarea 3); nu fac parte din proiect
+.agents/
+.claude/
+AGENTS.md

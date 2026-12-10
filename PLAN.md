@@ -8,7 +8,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-00` – Introducere: scheletul repo-ului, baza de date (Anexa A), rulatorul de teste, generatorul Word
 - [x] `etapa-01` – Mediul de lucru: `simulator/` cu primul program TypeScript
 - [x] `etapa-02` – POO în TypeScript: simulatorul de senzori
-- [ ] `etapa-03` – Primul server NestJS: `api/`
+- [x] `etapa-03` – Primul server NestJS: `api/`
 - [ ] `etapa-04` – Prisma
 - [ ] `etapa-05` – CRUD, validare, Swagger
 - [ ] `etapa-06` – Ingestia măsurătorilor: `sql/08_drepturi_api.sql`, `POST /api/masuratori`

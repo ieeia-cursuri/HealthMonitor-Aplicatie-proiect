@@ -2,6 +2,7 @@ import 'dotenv/config';
 import '../src/common/bigint-json.js';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { io, type Socket } from 'socket.io-client';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
@@ -331,6 +332,69 @@ describe('HealthMonitor API (e2e)', () => {
       expect(c.body.id).toBe(a.id);
       await http(tokenMedic).patch(`/api/alarme/${a.id}/confirma`).expect(409);
       await http(tokenMedic).patch('/api/alarme/999999999/confirma').expect(404);
+    });
+  });
+  // lucrarea 12 ------------------------------------------------------
+  describe('monitorizare in timp real (WebSocket)', () => {
+    let adresa: string;
+    const deschise: Socket[] = [];
+
+    // un client socket.io conectat la /live cu token-ul dat; asteapta conectarea sau respingerea
+    const conecteaza = (token: string) =>
+      new Promise<Socket>((rezolva) => {
+        const s = io(`${adresa}/live`, { auth: { token }, transports: ['websocket'], reconnection: false });
+        deschise.push(s);
+        s.on('connect', () => setTimeout(() => rezolva(s), 100)); // timp pentru intrarea in camera
+        s.on('disconnect', () => rezolva(s));
+        s.on('connect_error', () => rezolva(s));
+      });
+    // masuratorile primite de un client
+    const primite = (s: Socket, eveniment = 'masurare') => {
+      const lista: { pacient_id: number; cod: string; valoare: number }[] = [];
+      s.on(eveniment, (m) => lista.push(m));
+      return lista;
+    };
+    const trimite = (serie: string, cod: string, valoare: number) =>
+      request(app.getHttpServer())
+        .post('/api/masuratori')
+        .set('x-device-key', process.env.DEVICE_KEY!)
+        .send({ serie, cod, valoare })
+        .expect(201);
+    const pauza = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    beforeAll(async () => {
+      await app.listen(0); // un port liber, ales de sistem
+      adresa = await app.getUrl(); // de exemplu http://[::1]:54321
+    });
+
+    afterAll(() => deschise.forEach((s) => s.disconnect()));
+
+    it('fara token valid, conexiunea este inchisa', async () => {
+      const s = await conecteaza('token-invalid');
+      await pauza(200);
+      expect(s.connected).toBe(false);
+    });
+
+    it('medicul primeste doar masuratorile pacientilor lui; administratorul pe toate', async () => {
+      const admin = primite(await conecteaza(tokenAdmin));
+      const andrei = primite(await conecteaza(tokenMedic));
+      const maria = primite(await conecteaza(await login('maria.ionescu@clinica.ro')));
+      await trimite('HM-CARD-0001', 'HR', 77); // pacientul 1, medicul 1 (Andrei Popescu)
+      await trimite('HM-CARD-0003', 'HR', 78); // pacientul 3, medicul 2 (Maria Ionescu)
+      await pauza(300);
+      expect(admin.map((m) => m.valoare)).toEqual([77, 78]);
+      expect(andrei.map((m) => m.valoare)).toEqual([77]);
+      expect(maria.map((m) => m.valoare)).toEqual([78]);
+      expect(andrei[0]).toMatchObject({ pacient_id: 1, cod: 'HR', stare: 'NORMAL', alarma: false });
+    });
+
+    it('o valoare anormala produce si evenimentul alarma', async () => {
+      const s = await conecteaza(tokenMedic);
+      const alarme = primite(s, 'alarma');
+      await trimite('HM-CARD-0001', 'HR', 150);
+      await trimite('HM-CARD-0001', 'HR', 80);
+      await pauza(300);
+      expect(alarme).toEqual([expect.objectContaining({ valoare: 150, stare: 'PESTE_PRAG', alarma: true })]);
     });
   });
 });

@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { LiveGateway } from '../live/live.gateway.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MasurareNouaDto } from './dto/masurare-noua.dto.js';
 import { SerieQuery, StatisticiQuery } from './dto/rapoarte.dto.js';
@@ -18,7 +19,10 @@ export interface Masurare {
 
 @Injectable()
 export class MasuratoriService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly live: LiveGateway,
+  ) {}
 
   async inregistreaza(dto: MasurareNouaDto): Promise<Masurare> {
     // daca dispozitivul nu trimite momentul masurarii, se foloseste ceasul bazei de date
@@ -37,6 +41,7 @@ export class MasuratoriService {
         JOIN parametri p ON p.id = m.parametru_id
         JOIN pacienti pc ON pc.id = m.pacient_id
         WHERE m.id = ${p_id}`;
+      this.live.trimiteMasurare(m); // in timp real, catre medicul curant si administratori
       return m;
     } catch (e) {
       // mesajele din RAISE EXCEPTION (procedura, triggerul) ajung la client ca eroare 400

@@ -168,3 +168,18 @@ export interface Alarma {
   prag_max: number
   masurat_la: string
 }
+
+// ---- monitorizare in timp real (lucrarea 12) ----
+
+// o masuratoare trimisa de server prin WebSocket (evenimentele "masurare" si "alarma")
+export interface MasurareLive {
+  id: number
+  pacient_id: number
+  medic_id: number
+  cod: string
+  unitate: string
+  valoare: number
+  masurat_la: string
+  stare: Stare
+  alarma: boolean // valoarea a generat o alarma
+}

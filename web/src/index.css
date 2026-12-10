@@ -334,3 +334,54 @@ dd {
   margin: 0;
   flex: 1;
 }
+
+/* ---- lucrarea 12: monitorizare live ---- */
+
+/* cate un card pentru fiecare pacient si parametru */
+.carduri {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.carduri .card + .card {
+  margin-top: 0;
+}
+
+.valoare {
+  border-left: 4px solid var(--verde);
+}
+
+.valoare.sub_prag {
+  border-left-color: var(--albastru);
+}
+
+.valoare.peste_prag {
+  border-left-color: var(--rosu);
+  background: var(--rosu-fundal);
+}
+
+.valoare .eticheta,
+.valoare .moment {
+  font-size: 0.8rem;
+  color: var(--text-slab);
+}
+
+.valoare .numar {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0.25rem 0;
+}
+
+.valoare .numar small {
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.jurnal {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85rem;
+}

@@ -17,7 +17,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-09` – Interfața web: `web/` (Vite, React)
 - [x] `etapa-10` – Lista și fișa pacientului
 - [x] `etapa-11` – Grafice și alarme
-- [ ] `etapa-12` – WebSocket
+- [x] `etapa-12` – WebSocket
 - [ ] `etapa-13` – Livrarea cu Docker
 - [ ] `etapa-14` – Predarea proiectului
 
@@ -106,3 +106,9 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
   - Eticheta de stare (`.badge`) nu se mai rupe pe două rânduri (`white-space: nowrap`).
   - Testele: `web/test/grafice-alarme.test.tsx` (5 teste). Recharts are nevoie de `ResizeObserver`, pe care jsdom nu îl are; testul îl înlocuiește cu o clasă goală.
   - `vite build` avertizează că pachetul JavaScript depășește 500 kB (742 kB, 218 kB comprimat), din cauza Recharts. Avertismentul este explicat în lecție, fără împărțirea codului.
+- Lucrarea 12: pachetele serverului sunt `@nestjs/websockets@12` și `@nestjs/platform-socket.io@12`. Instalarea lor a adus și `@nestjs/core`/`@nestjs/common` la 12.6.3 (în `package-lock.json`).
+  - `socket.io-client` (în `web/` și, pentru teste, în `api/`) depinde de `ws ~8.21`, cu o vulnerabilitate cunoscută. `overrides: { ws: '^8.23.2' }` în ambele `package.json` (explicat în lecție).
+  - `trimiteMasurare` primește tipul `Masurare` din `MasuratoriService`, nu un obiect parțial ca în îndrumar.
+  - Testele e2e pornesc serverul pe un port liber (`app.listen(0)`) și se conectează cu `socket.io-client`. Ele verifică trei lucruri: respingerea unui token invalid, filtrarea pe camere (doi medici, administratorul) și evenimentul `alarma`. Total: 34 de teste e2e.
+  - Testul interfeței (`web/test/monitor.test.tsx`) înlocuiește `socket.io-client` cu un socket simulat (`vi.mock`).
+  - Pagina de monitorizare este cea din îndrumar. Bannerul de alarmă și măsurarea întârzierii sunt în soluție.

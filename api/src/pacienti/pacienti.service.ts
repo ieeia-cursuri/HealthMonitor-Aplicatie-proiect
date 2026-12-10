@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import type { UtilizatorCurent } from '../auth/auth.decorators.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreatePacientDto, ListaPacientiQuery, UpdatePacientDto } from './dto/pacient.dto.js';
@@ -8,9 +9,15 @@ import { CreatePacientDto, ListaPacientiQuery, UpdatePacientDto } from './dto/pa
 export class PacientiService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // medicul vede doar pacientii lui; administratorul ii vede pe toti
+  private filtruAcces(u: UtilizatorCurent): Prisma.pacientiWhereInput {
+    return u.rol === 'MEDIC' ? { medic_id: u.medic_id! } : {};
+  }
+
   // o pagina din lista, cu cautare dupa nume, prenume sau inceputul CNP-ului
-  async lista(q: ListaPacientiQuery) {
+  async lista(q: ListaPacientiQuery, u: UtilizatorCurent) {
     const where: Prisma.pacientiWhereInput = {
+      ...this.filtruAcces(u),
       ...(q.cautare && {
         OR: [
           { nume: { contains: q.cautare, mode: 'insensitive' } },
@@ -34,7 +41,7 @@ export class PacientiService {
   }
 
   // fisa pacientului: medicul, dispozitivele (cu parametrii masurati) si consultatiile
-  async unul(id: number) {
+  async unul(id: number, u: UtilizatorCurent) {
     const p = await this.prisma.pacienti.findUnique({
       where: { id },
       include: {
@@ -46,6 +53,9 @@ export class PacientiService {
       },
     });
     if (!p) throw new NotFoundException(`Pacientul ${id} nu exista`);
+    if (u.rol === 'MEDIC' && p.medic_id !== u.medic_id) {
+      throw new ForbiddenException('Pacientul nu este in grija dumneavoastra');
+    }
     return p;
   }
 
@@ -55,8 +65,8 @@ export class PacientiService {
     });
   }
 
-  async modifica(id: number, dto: UpdatePacientDto) {
-    await this.unul(id); // 404 daca nu exista
+  async modifica(id: number, dto: UpdatePacientDto, u: UtilizatorCurent) {
+    await this.unul(id, u); // 404 daca nu exista, 403 daca nu este pacientul medicului
     return this.prisma.pacienti.update({
       where: { id },
       data: {

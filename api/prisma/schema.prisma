@@ -93,6 +93,7 @@ model medici {
   alarme       alarme[]
   consultatii  consultatii[]
   pacienti     pacienti[]
+  utilizatori  utilizatori[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -125,4 +126,16 @@ model parametri {
   prag_max             Decimal                @db.Decimal(8, 2)
   dispozitiv_parametri dispozitiv_parametri[]
   masuratori           masuratori[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model utilizatori {
+  id          Int      @id(map: "pk_utilizatori") @default(autoincrement())
+  email       String   @unique(map: "uk_utilizatori_email") @db.VarChar(100)
+  parola_hash String   @db.VarChar(100)
+  rol         String   @db.VarChar(10)
+  medic_id    Int?
+  activ       Boolean  @default(true)
+  creat_la    DateTime @default(now()) @db.Timestamptz(6)
+  medici      medici?  @relation(fields: [medic_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_utilizatori_medic")
 }

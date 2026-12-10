@@ -13,7 +13,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-05` – CRUD, validare, Swagger
 - [x] `etapa-06` – Ingestia măsurătorilor: `sql/08_drepturi_api.sql`, `POST /api/masuratori`
 - [x] `etapa-07` – Rapoarte și teste automate
-- [ ] `etapa-08` – Autentificare și autorizare: `sql/07_utilizatori.sql`, JWT
+- [x] `etapa-08` – Autentificare și autorizare: `sql/07_utilizatori.sql`, JWT
 - [ ] `etapa-09` – Interfața web: `web/` (Vite, React)
 - [ ] `etapa-10` – Lista și fișa pacientului
 - [ ] `etapa-11` – Grafice și alarme
@@ -81,3 +81,9 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
   - Statisticile zilnice nu citesc view-ul `v_statistici_zilnice`. View-ul grupează cu `date_trunc('day', …)` în fusul orar al sesiunii, iar sesiunea Prisma este în UTC (Lucrarea 4). Ziua s-ar fi terminat la 02:00/03:00, ora României. Interogarea grupează explicit pe ziua din `Europe/Bucharest`.
   - Lista de pași a seriei (`PASI`) nu este dată în îndrumar: `1 minute`, `5 minutes`, `15 minutes`, `1 hour`, cu cel mult 168 de ore (7 zile). Interfața din Lucrarea 10 folosește 5 minute / 6 ore, 15 minute / 24 de ore și o oră / 7 zile.
   - Rapoartele verifică existența pacientului prin `PacientiService.unul` (404). În Lucrarea 8, aceeași metodă verifică și dreptul medicului.
+- Lucrarea 8: `sql/07_utilizatori.sql` adaugă `CREATE EXTENSION IF NOT EXISTS pgcrypto` (funcțiile `crypt` și `gen_salt`), pe care îndrumarul nu o menționează.
+  - `JwtModule.registerAsync` citește `JWT_SECRET` la pornire, nu la încărcarea modulului. Varianta `register` din îndrumar depinde de ordinea importurilor.
+  - `POST /api/auth/login` răspunde cu 200 (`@HttpCode(200)`), nu cu 201. `GET /api/auth/profil` (din tabelul resurselor, Anexa F a îndrumarului) întoarce utilizatorul din token.
+  - Modulul `alarme` (`GET /api/alarme`, `PATCH /api/alarme/:id/confirma`) intră în codul etapei, nu doar în soluție: interfața din Lucrarea 11 are nevoie de el.
+  - Confirmarea folosește `updateMany` cu condiția `confirmata_la: null`. O alarmă deja confirmată dă 409, nu o a doua confirmare.
+  - Testele e2e se autentifică în `beforeAll`, cu conturile de test (`login`, `http(token)`).

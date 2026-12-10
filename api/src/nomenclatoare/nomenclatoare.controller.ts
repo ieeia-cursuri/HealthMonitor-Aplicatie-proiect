@@ -1,10 +1,11 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 // Nomenclatoarele (medicii, parametrii) sunt simple citiri: controllerul
 // foloseste direct PrismaService, fara un serviciu propriu.
 @ApiTags('nomenclatoare')
+@ApiBearerAuth()
 @Controller()
 export class NomenclatoareController {
   constructor(private readonly prisma: PrismaService) {}

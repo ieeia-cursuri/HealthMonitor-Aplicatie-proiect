@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
+import { Public, Utilizator, type UtilizatorCurent } from '../auth/auth.decorators.js';
 import { PacientiService } from '../pacienti/pacienti.service.js';
 import { CheieDispozitivGuard } from './cheie-dispozitiv.guard.js';
 import { MasurareNouaDto } from './dto/masurare-noua.dto.js';
@@ -15,6 +16,7 @@ export class MasuratoriController {
     private readonly pacienti: PacientiService,
   ) {}
 
+  @Public() // dispozitivele nu au token; au cheia lor, verificata de CheieDispozitivGuard
   @UseGuards(CheieDispozitivGuard)
   @ApiHeader({ name: 'x-device-key', required: true })
   @Post('masuratori')
@@ -22,21 +24,32 @@ export class MasuratoriController {
     return this.masuratori.inregistreaza(dto);
   }
 
+  @ApiBearerAuth()
   @Get('pacienti/:id/ultimele-valori')
-  async ultimeleValori(@Param('id', ParseIntPipe) id: number) {
-    await this.pacienti.unul(id); // 404 daca pacientul nu exista
+  async ultimeleValori(@Param('id', ParseIntPipe) id: number, @Utilizator() u: UtilizatorCurent) {
+    await this.pacienti.unul(id, u); // 404 daca pacientul nu exista, 403 daca nu este al medicului
     return this.masuratori.ultimeleValori(id);
   }
 
+  @ApiBearerAuth()
   @Get('pacienti/:id/serie')
-  async serie(@Param('id', ParseIntPipe) id: number, @Query() q: SerieQuery) {
-    await this.pacienti.unul(id);
+  async serie(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() q: SerieQuery,
+    @Utilizator() u: UtilizatorCurent,
+  ) {
+    await this.pacienti.unul(id, u);
     return this.masuratori.serie(id, q);
   }
 
+  @ApiBearerAuth()
   @Get('pacienti/:id/statistici')
-  async statistici(@Param('id', ParseIntPipe) id: number, @Query() q: StatisticiQuery) {
-    await this.pacienti.unul(id);
+  async statistici(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() q: StatisticiQuery,
+    @Utilizator() u: UtilizatorCurent,
+  ) {
+    await this.pacienti.unul(id, u);
     return this.masuratori.statistici(id, q);
   }
 }

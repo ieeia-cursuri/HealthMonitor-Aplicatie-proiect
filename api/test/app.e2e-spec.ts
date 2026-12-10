@@ -11,6 +11,20 @@ import { PrismaExceptionFilter } from '../src/common/prisma-exception.filter.js'
 // Necesita baza de date HealthMonitor pornita (cu datele initiale din scripturile sql/).
 describe('HealthMonitor API (e2e)', () => {
   let app: INestApplication<App>;
+  let tokenAdmin: string;
+  let tokenMedic: string; // andrei.popescu@clinica.ro, medicul 1
+
+  // autentificarea cu un cont de test (sql/07_utilizatori.sql)
+  const login = async (email: string) => {
+    const r = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ email, parola: 'parola123' })
+      .expect(200);
+    return r.body.access_token as string;
+  };
+  // o cerere cu token-ul dat (implicit, administratorul)
+  const http = (token = tokenAdmin) =>
+    request.agent(app.getHttpServer()).set('Authorization', `Bearer ${token}`);
 
   beforeAll(async () => {
     const modul = await Test.createTestingModule({
@@ -27,6 +41,8 @@ describe('HealthMonitor API (e2e)', () => {
     );
     app.useGlobalFilters(new PrismaExceptionFilter());
     await app.init();
+    tokenAdmin = await login('admin@clinica.ro');
+    tokenMedic = await login('andrei.popescu@clinica.ro');
   });
 
   afterAll(async () => {
@@ -35,13 +51,13 @@ describe('HealthMonitor API (e2e)', () => {
 
   // lucrarile 3-4 ----------------------------------------------------
   it('GET /api/pacienti intoarce o pagina din pacientii bazei de date', async () => {
-    const r = await request(app.getHttpServer()).get('/api/pacienti').expect(200);
+    const r = await http().get('/api/pacienti').expect(200);
     expect(r.body.total).toBeGreaterThanOrEqual(10);
     expect(r.body).toMatchObject({ pagina: 1, pe_pagina: 20 });
   });
 
   it('GET /api/pacienti/1: fisa cu medic, dispozitive si consultatii', async () => {
-    const r = await request(app.getHttpServer()).get('/api/pacienti/1').expect(200);
+    const r = await http().get('/api/pacienti/1').expect(200);
     expect(r.body).toMatchObject({
       id: 1,
       nume: 'Matei',
@@ -53,7 +69,7 @@ describe('HealthMonitor API (e2e)', () => {
   });
 
   it('orele sunt corecte (sesiunea bazei de date in UTC)', async () => {
-    const r = await request(app.getHttpServer()).get('/api/pacienti/1').expect(200);
+    const r = await http().get('/api/pacienti/1').expect(200);
     // in baza: 2027-09-01 10:00 ora Romaniei (+03) = 07:00 UTC
     const c = r.body.consultatii.find((x: { diagnostic: string }) =>
       x.diagnostic.startsWith('Hipertensiune'),
@@ -62,23 +78,23 @@ describe('HealthMonitor API (e2e)', () => {
   });
 
   it('GET /api/pacienti/99 raspunde cu 404', () => {
-    return request(app.getHttpServer()).get('/api/pacienti/99').expect(404);
+    return http().get('/api/pacienti/99').expect(404);
   });
 
   it('GET /api/pacienti/abc raspunde cu 400 (ParseIntPipe)', async () => {
-    const r = await request(app.getHttpServer()).get('/api/pacienti/abc').expect(400);
+    const r = await http().get('/api/pacienti/abc').expect(400);
     expect(r.body.message).toContain('numeric string is expected');
   });
 
   it('GET /api/parametri: pragurile sunt numere, nu text', async () => {
-    const r = await request(app.getHttpServer()).get('/api/parametri').expect(200);
+    const r = await http().get('/api/parametri').expect(200);
     expect(r.body).toHaveLength(5);
     const hr = r.body.find((p: { cod: string }) => p.cod === 'HR');
     expect(hr).toMatchObject({ denumire: 'Puls', prag_min: 60, prag_max: 100 });
   });
 
   it('GET /api/medici', async () => {
-    const r = await request(app.getHttpServer()).get('/api/medici').expect(200);
+    const r = await http().get('/api/medici').expect(200);
     expect(r.body.map((m: { nume: string }) => m.nume)).toContain('Popescu');
   });
 
@@ -93,16 +109,14 @@ describe('HealthMonitor API (e2e)', () => {
   };
 
   it('cautare si paginare: ?cautare=ru&pagina=1&pe_pagina=2', async () => {
-    const r = await request(app.getHttpServer())
-      .get('/api/pacienti?cautare=ru&pagina=1&pe_pagina=2')
-      .expect(200);
+    const r = await http().get('/api/pacienti?cautare=ru&pagina=1&pe_pagina=2').expect(200);
     expect(r.body.pe_pagina).toBe(2);
     expect(r.body.date.length).toBeLessThanOrEqual(2);
     for (const p of r.body.date) expect(`${p.nume} ${p.prenume}`.toLowerCase()).toContain('ru');
   });
 
   it('valideaza datele unui pacient nou: toate erorile deodata', async () => {
-    const r = await request(app.getHttpServer())
+    const r = await http()
       .post('/api/pacienti')
       .send({
         cnp: '123',
@@ -122,25 +136,22 @@ describe('HealthMonitor API (e2e)', () => {
   });
 
   it('CRUD: creeaza (201), CNP duplicat (409), modifica (200), sterge (204)', async () => {
-    const c = await request(app.getHttpServer()).post('/api/pacienti').send(nou).expect(201);
+    const c = await http().post('/api/pacienti').send(nou).expect(201);
     expect(c.body).toMatchObject({ cnp: nou.cnp, nume: 'Test' });
     const id = c.body.id;
     try {
-      const d = await request(app.getHttpServer()).post('/api/pacienti').send(nou).expect(409);
+      const d = await http().post('/api/pacienti').send(nou).expect(409);
       expect(d.body).toMatchObject({ cod: 'P2002' });
-      const m = await request(app.getHttpServer())
-        .patch(`/api/pacienti/${id}`)
-        .send({ telefon: '0700111222' })
-        .expect(200);
+      const m = await http().patch(`/api/pacienti/${id}`).send({ telefon: '0700111222' }).expect(200);
       expect(m.body).toMatchObject({ telefon: '0700111222', nume: 'Test' });
     } finally {
-      await request(app.getHttpServer()).delete(`/api/pacienti/${id}`).expect(204);
+      await http().delete(`/api/pacienti/${id}`).expect(204);
     }
-    await request(app.getHttpServer()).delete(`/api/pacienti/${id}`).expect(404);
+    await http().delete(`/api/pacienti/${id}`).expect(404);
   });
 
   it('un medic inexistent este refuzat cu 400 (cheie straina, P2003)', async () => {
-    const r = await request(app.getHttpServer())
+    const r = await http()
       .post('/api/pacienti')
       .send({ ...nou, cnp: '2900101226798', medic_id: 999 })
       .expect(400);
@@ -197,7 +208,7 @@ describe('HealthMonitor API (e2e)', () => {
   // lucrarea 7: rapoartele ----------------------------------------------
   describe('rapoarte', () => {
     it('ultimele valori ale pacientului, cu starea fiecareia', async () => {
-      const r = await request(app.getHttpServer()).get('/api/pacienti/1/ultimele-valori').expect(200);
+      const r = await http().get('/api/pacienti/1/ultimele-valori').expect(200);
       expect(r.body.map((u: { cod: string }) => u.cod)).toEqual(['BP_DIA', 'BP_SYS', 'HR', 'SPO2']);
       for (const u of r.body) {
         expect(typeof u.valoare).toBe('number');
@@ -206,9 +217,7 @@ describe('HealthMonitor API (e2e)', () => {
     });
 
     it('seria de timp agregata pe ore', async () => {
-      const r = await request(app.getHttpServer())
-        .get('/api/pacienti/1/serie?cod=HR&ore=6&pas=1 hour')
-        .expect(200);
+      const r = await http().get('/api/pacienti/1/serie?cod=HR&ore=6&pas=1 hour').expect(200);
       expect(r.body.length).toBeGreaterThan(0);
       for (const p of r.body) {
         expect(p.minim).toBeLessThanOrEqual(p.medie);
@@ -218,11 +227,11 @@ describe('HealthMonitor API (e2e)', () => {
     });
 
     it('un pas care nu este in lista este refuzat cu 400', () => {
-      return request(app.getHttpServer()).get('/api/pacienti/1/serie?cod=HR&pas=7 minutes').expect(400);
+      return http().get('/api/pacienti/1/serie?cod=HR&pas=7 minutes').expect(400);
     });
 
     it('statisticile zilnice, pe zilele calendarului local', async () => {
-      const r = await request(app.getHttpServer()).get('/api/pacienti/1/statistici?zile=2').expect(200);
+      const r = await http().get('/api/pacienti/1/statistici?zile=2').expect(200);
       const hr = r.body.filter((s: { cod: string }) => s.cod === 'HR');
       expect(hr.length).toBeGreaterThan(0);
       expect(hr.length).toBeLessThanOrEqual(2);
@@ -231,7 +240,97 @@ describe('HealthMonitor API (e2e)', () => {
     });
 
     it('rapoartele unui pacient inexistent raspund cu 404', () => {
-      return request(app.getHttpServer()).get('/api/pacienti/99/statistici').expect(404);
+      return http().get('/api/pacienti/99/statistici').expect(404);
+    });
+  });
+  // lucrarea 8: autentificare si autorizare ---------------------------
+  describe('autentificare si autorizare', () => {
+    it('refuza cererile fara token (401)', async () => {
+      const r = await request(app.getHttpServer()).get('/api/pacienti').expect(401);
+      expect(r.body.message).toBe('Lipseste token-ul de autentificare');
+    });
+
+    it('refuza un token modificat (401)', () => {
+      return http(tokenMedic + 'x')
+        .get('/api/pacienti')
+        .expect(401);
+    });
+
+    it('acelasi mesaj pentru parola gresita si pentru email inexistent', async () => {
+      const a = await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email: 'andrei.popescu@clinica.ro', parola: 'gresita' })
+        .expect(401);
+      const b = await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email: 'nimeni@clinica.ro', parola: 'parola123' })
+        .expect(401);
+      expect(a.body.message).toBe('Email sau parola incorecta');
+      expect(b.body.message).toBe(a.body.message);
+    });
+
+    it('login: token-ul si datele utilizatorului, fara hash-ul parolei', async () => {
+      const r = await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email: 'andrei.popescu@clinica.ro', parola: 'parola123' })
+        .expect(200);
+      expect(r.body.access_token.split('.')).toHaveLength(3); // antet.continut.semnatura
+      expect(r.body.utilizator).toEqual({
+        id: 2,
+        email: 'andrei.popescu@clinica.ro',
+        rol: 'MEDIC',
+        medic_id: 1,
+      });
+      const p = await http(tokenMedic).get('/api/auth/profil').expect(200);
+      expect(p.body).toMatchObject({ rol: 'MEDIC', medic_id: 1 });
+    });
+
+    it('medicul vede doar pacientii lui', async () => {
+      const r = await http(tokenMedic).get('/api/pacienti').expect(200);
+      expect(r.body.total).toBeGreaterThan(0);
+      for (const p of r.body.date) expect(p.medic_id).toBe(1);
+      const a = await http().get('/api/pacienti').expect(200);
+      expect(a.body.total).toBeGreaterThan(r.body.total);
+    });
+
+    it('403 pentru pacientul altui medic, si in rapoarte', async () => {
+      const r = await http(tokenMedic).get('/api/pacienti/3').expect(403);
+      expect(r.body.message).toBe('Pacientul nu este in grija dumneavoastra');
+      await http(tokenMedic).get('/api/pacienti/3/ultimele-valori').expect(403);
+      await http(tokenMedic).patch('/api/pacienti/3').send({ telefon: '0700000000' }).expect(403);
+    });
+
+    it('doar administratorul creeaza si sterge pacienti (403 pentru medic)', async () => {
+      await http(tokenMedic).post('/api/pacienti').send(nou).expect(403);
+      const r = await http(tokenMedic).delete('/api/pacienti/5').expect(403);
+      expect(r.body.message).toBe('Nu aveti dreptul sa accesati aceasta resursa');
+    });
+
+    it('alarmele: medicul vede doar alarmele pacientilor lui', async () => {
+      const r = await http(tokenMedic).get('/api/alarme').expect(200);
+      expect(r.body.length).toBeGreaterThan(0);
+      for (const a of r.body) expect(a.medic_id).toBe(1);
+    });
+
+    it('confirmarea alarmei: medicul curant da, administratorul si alt medic nu', async () => {
+      const m = await request(app.getHttpServer())
+        .post('/api/masuratori')
+        .set('x-device-key', process.env.DEVICE_KEY!)
+        .send({ serie: 'HM-CARD-0001', cod: 'HR', valoare: 145 })
+        .expect(201);
+      const alarme = await http(tokenMedic).get('/api/alarme').expect(200);
+      const a = alarme.body.find(
+        (x: { valoare: number; masurat_la: string }) =>
+          x.valoare === 145 && x.masurat_la === m.body.masurat_la,
+      );
+      expect(a).toBeDefined();
+      await http().patch(`/api/alarme/${a.id}/confirma`).expect(403);
+      const alt = await login('maria.ionescu@clinica.ro');
+      await http(alt).patch(`/api/alarme/${a.id}/confirma`).expect(403);
+      const c = await http(tokenMedic).patch(`/api/alarme/${a.id}/confirma`).expect(200);
+      expect(c.body.id).toBe(a.id);
+      await http(tokenMedic).patch(`/api/alarme/${a.id}/confirma`).expect(409);
+      await http(tokenMedic).patch('/api/alarme/999999999/confirma').expect(404);
     });
   });
 });

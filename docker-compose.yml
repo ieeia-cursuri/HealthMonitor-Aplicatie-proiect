@@ -1,0 +1,34 @@
+# Aplicatia web HealthMonitor - serviciile Docker.
+# Deocamdata doar baza de date (Anexa A). Serverul, interfata si simulatorul
+# se adauga in lucrarea 13.
+#
+# Pornire:  docker compose up -d db
+# La PRIMA pornire (volum gol), PostgreSQL ruleaza automat, in ordine alfabetica,
+# scripturile din sql/ (montat in /docker-entrypoint-initdb.d): baza se creeaza
+# si se populeaza singura. Pentru a o recrea de la zero: docker compose down -v
+services:
+  db:
+    image: postgres:18
+    container_name: hm-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: healthmonitor
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}     # doar pentru laboratorul local
+    command: ["postgres", "-c", "timezone=Europe/Bucharest"]
+    ports:
+      - "${DB_PORT:-5432}:5432"                       # alt port: DB_PORT=5433 in fisierul .env
+    volumes:
+      - hm-data:/var/lib/postgresql                   # datele bazei (persista intre reporniri)
+      - ./sql:/docker-entrypoint-initdb.d:ro          # scripturile 01-06, rulate la prima pornire
+      - ./data:/data:ro                               # fisierul CSV importat de 02_seed.sql
+    healthcheck:
+      # -h 127.0.0.1: serverul temporar din timpul initializarii nu asculta pe TCP,
+      # deci baza este "sanatoasa" doar dupa ce au rulat toate scripturile
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "healthmonitor"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+volumes:
+  hm-data:

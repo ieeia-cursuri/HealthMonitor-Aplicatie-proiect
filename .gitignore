@@ -1,0 +1,17 @@
+# pachetele npm se refac oricand cu "npm install"
+node_modules/
+# codul compilat
+dist/
+# secretele locale (parole, chei); modelul lor este .env.example
+.env
+# codul generat de "prisma generate" (lucrarea 4)
+generated/
+# rapoartele testelor
+coverage/
+# fisiere temporare Word (cand documentul este deschis)
+~$*.docx
+# editoare si sistem
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

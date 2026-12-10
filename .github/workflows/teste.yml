@@ -1,0 +1,21 @@
+# La fiecare push (inclusiv la tag-urile etapa-NN) GitHub ruleaza testele proiectului
+# pe un calculator Linux cu Docker si Node.js: acelasi script ca local.
+name: Teste
+
+on:
+  push:
+    branches: [main]
+    tags: ["etapa-*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Baza de date, simulatorul, serverul, interfata
+        run: node tests/ruleaza.mjs

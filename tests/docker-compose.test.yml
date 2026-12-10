@@ -1,0 +1,27 @@
+# Server PostgreSQL separat, folosit DOAR de teste (containerul hm-app-test).
+# Se initializeaza exact ca baza de lucru (scripturile din sql/), dar tine datele
+# in memorie (tmpfs): la fiecare rulare a testelor baza porneste de la zero,
+# iar baza voastra de lucru (hm-db) nu este atinsa.
+# Portul este publicat doar pe 127.0.0.1, pentru testele serverului (api/).
+services:
+  db:
+    image: postgres:18
+    container_name: hm-app-test
+    environment:
+      POSTGRES_DB: healthmonitor
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    command: ["postgres", "-c", "timezone=Europe/Bucharest"]
+    ports:
+      - "127.0.0.1:${TEST_DB_PORT:-55432}:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    volumes:
+      - ../sql:/docker-entrypoint-initdb.d:ro
+      - ../data:/data:ro
+      - ./:/teste:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "healthmonitor"]
+      interval: 2s
+      timeout: 3s
+      retries: 60

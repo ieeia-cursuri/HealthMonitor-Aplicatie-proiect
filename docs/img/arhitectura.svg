@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#404040"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="540" fill="#ffffff"/>
+
+  <!-- browser -->
+  <rect x="20" y="40" width="270" height="190" rx="14" fill="#EAF1FB" stroke="#2E75B6" stroke-width="2.5"/>
+  <text x="155" y="78" text-anchor="middle" font-size="22" font-weight="bold" fill="#1F4E79">Browserul medicului</text>
+  <text x="155" y="112" text-anchor="middle" font-size="17" fill="#222">interfața web (web/)</text>
+  <text x="155" y="140" text-anchor="middle" font-size="17" fill="#222">React · Vite · TanStack Query</text>
+  <text x="155" y="168" text-anchor="middle" font-size="17" fill="#222">Recharts · Socket.IO client</text>
+  <text x="155" y="204" text-anchor="middle" font-size="15" fill="#595959">lucrările 9–12</text>
+
+  <!-- simulator -->
+  <rect x="20" y="300" width="270" height="190" rx="14" fill="#FFF6E5" stroke="#C55A11" stroke-width="2.5"/>
+  <text x="155" y="338" text-anchor="middle" font-size="22" font-weight="bold" fill="#C55A11">Simulatorul de senzori</text>
+  <text x="155" y="372" text-anchor="middle" font-size="17" fill="#222">simulator/ (Node.js, TypeScript)</text>
+  <text x="155" y="400" text-anchor="middle" font-size="17" fill="#222">joacă rolul dispozitivelor</text>
+  <text x="155" y="428" text-anchor="middle" font-size="17" fill="#222">purtate de pacienți</text>
+  <text x="155" y="464" text-anchor="middle" font-size="15" fill="#595959">lucrările 2 și 6</text>
+
+  <!-- server -->
+  <rect x="520" y="60" width="300" height="400" rx="14" fill="#EAF6EC" stroke="#548235" stroke-width="2.5"/>
+  <text x="670" y="110" text-anchor="middle" font-size="22" font-weight="bold" fill="#385723">Serverul (API-ul)</text>
+  <text x="670" y="144" text-anchor="middle" font-size="17" fill="#222">api/ · NestJS · TypeScript</text>
+  <text x="670" y="200" text-anchor="middle" font-size="16" fill="#222">module · controllere · servicii</text>
+  <text x="670" y="230" text-anchor="middle" font-size="16" fill="#222">validare (DTO) · Swagger</text>
+  <text x="670" y="260" text-anchor="middle" font-size="16" fill="#222">autentificare JWT · roluri</text>
+  <text x="670" y="290" text-anchor="middle" font-size="16" fill="#222">gateway WebSocket</text>
+  <text x="670" y="320" text-anchor="middle" font-size="16" fill="#222">Prisma (acces la date)</text>
+  <text x="670" y="430" text-anchor="middle" font-size="15" fill="#595959">lucrările 3–8 și 12</text>
+
+  <!-- baza de date -->
+  <path d="M960,150 a90,22 0 0,1 180,0 v220 a90,22 0 0,1 -180,0 z" fill="#F2F2F2" stroke="#1F4E79" stroke-width="2.5"/>
+  <path d="M960,150 a90,22 0 0,0 180,0" fill="none" stroke="#1F4E79" stroke-width="2.5"/>
+  <text x="1050" y="215" text-anchor="middle" font-size="22" font-weight="bold" fill="#1F4E79">PostgreSQL 18</text>
+  <text x="1050" y="248" text-anchor="middle" font-size="16" fill="#222">baza healthmonitor</text>
+  <text x="1050" y="276" text-anchor="middle" font-size="16" fill="#222">tabele · view-uri</text>
+  <text x="1050" y="302" text-anchor="middle" font-size="16" fill="#222">proceduri · triggere</text>
+  <text x="1050" y="328" text-anchor="middle" font-size="16" fill="#222">utilizator hm_app</text>
+  <text x="1050" y="362" text-anchor="middle" font-size="15" fill="#595959">sql/ · Anexa A</text>
+
+  <!-- sageti -->
+  <line x1="294" y1="110" x2="516" y2="110" stroke="#404040" stroke-width="2.5" marker-start="url(#s)" marker-end="url(#s)"/>
+  <text x="405" y="98" text-anchor="middle" font-size="15" fill="#2E75B6">HTTP: /api/… (JSON)</text>
+  <line x1="294" y1="180" x2="516" y2="180" stroke="#7030A0" stroke-width="2.5" stroke-dasharray="7 5" marker-start="url(#s)"/>
+  <text x="405" y="168" text-anchor="middle" font-size="15" fill="#7030A0">WebSocket: valori noi, alarme</text>
+  <line x1="294" y1="395" x2="516" y2="395" stroke="#404040" stroke-width="2.5" marker-end="url(#s)"/>
+  <text x="405" y="383" text-anchor="middle" font-size="15" fill="#C55A11">POST /api/masuratori</text>
+  <line x1="824" y1="270" x2="956" y2="270" stroke="#404040" stroke-width="2.5" marker-start="url(#s)" marker-end="url(#s)"/>
+  <text x="890" y="258" text-anchor="middle" font-size="15" fill="#1F4E79">SQL (Prisma)</text>
+
+  <text x="600" y="520" text-anchor="middle" font-size="15" fill="#595959">În lucrarea 13, serverul, interfața (servită de nginx), baza și simulatorul devin containere Docker, pornite cu docker compose.</text>
+</svg>

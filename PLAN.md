@@ -1,0 +1,57 @@
+# Planul proiectului „Aplicația web HealthMonitor”
+
+Sursa conținutului: îndrumarul `model/HealthMonitor-Aplicatie-proiect.docx` (Ediția 2027): Introducere + 14 lucrări + anexele A–F.
+Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreună cu baza de date.
+
+## Etapele
+
+- [x] `etapa-00` – Introducere: scheletul repo-ului, baza de date (Anexa A), rulatorul de teste, generatorul Word
+- [ ] `etapa-01` – Mediul de lucru: `simulator/` cu primul program TypeScript
+- [ ] `etapa-02` – POO în TypeScript: simulatorul de senzori
+- [ ] `etapa-03` – Primul server NestJS: `api/`
+- [ ] `etapa-04` – Prisma
+- [ ] `etapa-05` – CRUD, validare, Swagger
+- [ ] `etapa-06` – Ingestia măsurătorilor: `sql/08_drepturi_api.sql`, `POST /api/masuratori`
+- [ ] `etapa-07` – Rapoarte și teste automate
+- [ ] `etapa-08` – Autentificare și autorizare: `sql/07_utilizatori.sql`, JWT
+- [ ] `etapa-09` – Interfața web: `web/` (Vite, React)
+- [ ] `etapa-10` – Lista și fișa pacientului
+- [ ] `etapa-11` – Grafice și alarme
+- [ ] `etapa-12` – WebSocket
+- [ ] `etapa-13` – Livrarea cu Docker
+- [ ] `etapa-14` – Predarea proiectului
+
+## Decizii (2026-12-10)
+
+1. **Numele repo-ului:** `ieeia-cursuri/HealthMonitor-Aplicatie-proiect`, la fel ca folderul local.
+2. **Proiect independent de HealthMonitor DB** (cerința titularului). Repo-ul conține de la `etapa-00` scripturile `sql/01_schema` … `06_roles` și `data/pacienti.csv`, în starea finală din HealthMonitor DB. `docker-compose.yml` montează `sql/` în `/docker-entrypoint-initdb.d`, deci baza se creează și se populează singură la prima pornire. Este exact mecanismul din Lucrarea 13 a îndrumarului. **Anexa A** (`docs/anexa-a-baza-de-date.md`) explică baza și include tot codul SQL. În Word, codul este inserat de filtrul Lua prin `<!-- include cale -->`, ca să nu existe două copii ale scripturilor.
+3. **Indexurile** din `07_indexuri.sql` (HealthMonitor DB) sunt mutate la sfârșitul lui `01_schema.sql`. Astfel numărul 07 rămâne liber pentru `07_utilizatori.sql`, ca în îndrumar.
+4. **Structura ca în îndrumar (monorepo):** `sql/`, `data/`, `simulator/`, `api/`, `web/`, `docker-compose.yml` în rădăcină. Este o abatere de la regula comună `src/`, aleasă ca studentul să compare proiectul 1:1 cu îndrumarul.
+5. **Anexele îndrumarului:**
+   - **A** (codul de referință) este chiar repository-ul.
+   - **B** (grila) este în lecția 0, secțiunea 0.10.
+   - **C** (erorile frecvente) este împărțită în lecțiile unde apar erorile.
+   - **D** (corespondențele cu laboratorul C#) este în lecția 0, secțiunea 0.11.
+   - **E** (răspunsurile) este în fiecare lecție, în `<details>`.
+   - **F** (soluțiile temelor, cu extensia E1) este în `solutii/NN-*.md`. În Word apare ca anexă.
+   - Anexa nouă A din Word este baza de date, iar anexa B este soluțiile.
+6. **Ritmul:** cap-coadă, cu commit, tag, push, release și catalog la fiecare etapă. Titularul verifică la final.
+7. **Word:** aceeași metodă ca la HealthMonitor DB: pandoc + `--reference-doc` (copia modelului, cu `scripts/stiluri-extra.xml`) + `scripts/word.lua`. Modelul are același șablon: aceleași 33 de stiluri, Arial, antet „Aplicația web HealthMonitor – Îndrumar de laborator”.
+8. **Testele:** `node tests/ruleaza.mjs`, un singur script Node, fără dependențe, pe toate sistemele.
+   - Pașii: structura (`tests/structura/*.test.mjs`, `node:test`); baza de test `hm-app-test`, creată din `sql/` prin initdb (tmpfs, port `127.0.0.1:55432`), cu testele `tests/db/*.sql`; `npm test` în `simulator/`, `api/`, `web/`.
+   - Instrumentele: simulatorul are teste unitare Vitest; API-ul are teste e2e Vitest + Supertest pe baza de test; interfața are verificarea tipurilor și build-ul.
+   - GitHub Actions rulează același script.
+9. **Versiunile** sunt fixate la cele din îndrumar, deși npm are deja altele mai noi: Prisma 7 (8 este în test), Vitest 4 (5 a apărut), NestJS 12, React 19, Vite 8, TypeScript 7.
+10. **Parolele de laborator** sunt păstrate, ca la HealthMonitor DB, cu acordul titularului:
+    - `postgres`, `hm_app_parola`, `hm_raport_parola`;
+    - conturile de test din îndrumar (`parola123`);
+    - valorile implicite ale `JWT_SECRET` și `DEVICE_KEY` din `docker-compose.yml`.
+
+    `.env` nu intră în Git; există `.env.example`.
+11. **Figura 1** din îndrumar („Arhitectura aplicației”) este de fapt diagrama Docker din HealthMonitor DB. A fost înlocuită cu o diagramă nouă, `docs/img/arhitectura.svg` → `.png` (randată cu Chrome headless).
+12. **Portul bazei** este configurabil (`DB_PORT`, implicit 5432), pentru calculatoarele pe care 5432 e ocupat.
+
+## Corecturi față de îndrumarul original
+
+- Introducere, Figura 1: diagrama a fost înlocuită (decizia 11).
+- Lucrarea 1.3: în loc de „containerul proiectului HealthMonitor DB”, baza pornește din acest repository (decizia 2).

@@ -33,7 +33,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-11` | Grafice și alarme | [11-grafice-alarme](docs/11-grafice-alarme.md) | publicată |
 | `etapa-12` | Monitorizare în timp real: WebSocket | [12-monitorizare-timp-real](docs/12-monitorizare-timp-real.md) | publicată |
 | `etapa-13` | Livrarea aplicației cu Docker | [13-livrare-docker](docs/13-livrare-docker.md) | publicată |
-| `etapa-14` | Predarea proiectului | – | urmează |
+| `etapa-14` | Predarea proiectului | [14-predarea-proiectului](docs/14-predarea-proiectului.md) | publicată |
 
 Anexa A – [Baza de date HealthMonitor: creare și populare](docs/anexa-a-baza-de-date.md)
 
@@ -89,6 +89,12 @@ npm run dev                 # http://localhost:5173
 ```
 
 Totul în Docker, fără Node.js instalat (de la Lucrarea 13): `docker compose up -d --build` pornește baza, serverul și interfața la http://localhost:8080. Cu `--profile demo` pornește și simulatorul.
+
+Dacă pornirea eșuează (Lucrarea 14):
+
+- `The container name "/hm-db" is already in use`: containerul `hm-db` este al altui proiect, de exemplu HealthMonitor DB. Rulează `docker compose down` în folderul acelui proiect. Containerul se șterge, datele lui rămân în volum.
+- `Bind for 127.0.0.1:5432 failed: port is already allocated`: portul este ocupat de altă bază de date. Pune `DB_PORT=5433` în `.env` (ca mai sus).
+- Portul 8080 ocupat: pune `WEB_PORT=8081` în `.env`, iar interfața va fi la http://localhost:8081.
 
 Conturile de test: `admin@clinica.ro`, `andrei.popescu@clinica.ro`, `maria.ionescu@clinica.ro`, toate cu parola `parola123` (Anexa A).
 

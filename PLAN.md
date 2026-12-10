@@ -19,7 +19,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-11` – Grafice și alarme
 - [x] `etapa-12` – WebSocket
 - [x] `etapa-13` – Livrarea cu Docker
-- [ ] `etapa-14` – Predarea proiectului
+- [x] `etapa-14` – Predarea proiectului
 
 ## Decizii (2026-12-10)
 
@@ -118,3 +118,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
   - `.dockerignore` în `api/`, `web/`, `simulator/`; `.env.example` la rădăcină, pentru variabilele lui Docker Compose.
   - Imaginea serverului rămâne mare (1,14 GB): `@prisma/client` aduce CLI-ul `prisma` ca dependență peer, iar `--omit=peer` nu îl scoate. Varianta simplă din îndrumar este păstrată, iar dimensiunile reale sunt explicate în lecție.
   - Verificarea s-a făcut pe o bază nouă, într-un proiect separat (`-p hm-livrare`): pornirea completă, profilul `demo`, WebSocket prin nginx, schimbarea `JWT_SECRET`, a doua pornire fără reinițializare.
+- Lucrarea 14: proba de predare s-a făcut pe o clonă proaspătă a lui `etapa-13`, de pe GitHub, urmând doar README-ul. A găsit două conflicte cu alte containere de pe calculator: numele `hm-db` (folosit și de proiectul HealthMonitor DB) și portul 5432. Numele containerului rămâne `hm-db`, pentru că lecțiile 0–13 folosesc `docker exec hm-db`. README-ul explică în schimb cele trei cazuri (nume, portul bazei, portul interfeței).
+  - Autentificarea dezvăluia prin timpul de răspuns ce conturi există: 7–8 ms pentru un email inexistent, față de aproximativ 90 ms cu bcrypt. Corectura este în etapa 14: comparația cu un hash fals (`HASH_FALS`, cost 10) când contul nu există. Testul unitar `api/src/auth/auth.service.spec.ts` (primul test unitar al serverului) pică fără corectură. Îndrumarul are aceeași greșeală.
+  - Corecturi notate în lecția 14 (tag-urile publicate nu se modifică): `.env.example` de la rădăcină exista din etapa 0 și doar a fost completat în etapa 13 (lecția 13 spune „Apare”); secțiunea „Pornirea aplicației” din README a apărut în etapa 9, fără mențiune în lecția 9.
+  - Pentru prezentare, o valoare anormală se trimite cu `Invoke-RestMethod`, nu cu `curl.exe`: ghilimelele din JSON se transmit diferit în Windows PowerShell 5.1 și PowerShell 7.

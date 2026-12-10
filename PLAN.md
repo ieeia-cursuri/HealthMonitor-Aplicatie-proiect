@@ -14,7 +14,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-06` – Ingestia măsurătorilor: `sql/08_drepturi_api.sql`, `POST /api/masuratori`
 - [x] `etapa-07` – Rapoarte și teste automate
 - [x] `etapa-08` – Autentificare și autorizare: `sql/07_utilizatori.sql`, JWT
-- [ ] `etapa-09` – Interfața web: `web/` (Vite, React)
+- [x] `etapa-09` – Interfața web: `web/` (Vite, React)
 - [ ] `etapa-10` – Lista și fișa pacientului
 - [ ] `etapa-11` – Grafice și alarme
 - [ ] `etapa-12` – WebSocket
@@ -87,3 +87,10 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
   - Modulul `alarme` (`GET /api/alarme`, `PATCH /api/alarme/:id/confirma`) intră în codul etapei, nu doar în soluție: interfața din Lucrarea 11 are nevoie de el.
   - Confirmarea folosește `updateMany` cu condiția `confirmata_la: null`. O alarmă deja confirmată dă 409, nu o a doua confirmare.
   - Testele e2e se autentifică în `beforeAll`, cu conturile de test (`login`, `http(token)`).
+- Lucrarea 9: proiectul `web/` este creat cu `npm create vite@9 web -- --template react-ts --no-interactive`. Din șablon au fost scoase `App.css`, `src/assets/`, `public/icons.svg` și `README.md`.
+  - Pachetele se instalează în lecția în care apar, nu toate în Lucrarea 9: `react-router` (9), `@tanstack/react-query` (10), `recharts` (11), `socket.io-client` (12).
+  - React Router 8 (ultima versiune); îndrumarul nu fixează versiunea.
+  - Testele interfeței sunt o adăugire față de îndrumar: Vitest + jsdom + Testing Library, cu `fetch` simulat.
+  - `AuthProvider` verifică la pornire token-ul salvat (`GET /api/auth/profil`). Așa, un token expirat duce imediat la `/login`, iar verificarea cerută de temă se poate face încă din Lucrarea 9.
+  - `index.css` nu este dat în îndrumar; este scris de la zero, cu variabile de culoare.
+  - README primește secțiunea „Pornirea aplicației” (serverul, simulatorul, interfața, conturile de test). Lipsea de la Lucrarea 3. Pentru etapele 03–08, pașii pentru server sunt în secțiunile „Testează” ale lecțiilor (`copy .env.example .env`, `npm install`, `npx prisma generate`, `npm run start:dev`).

@@ -1,0 +1,197 @@
+/* Stilurile interfetei HealthMonitor: simple, lizibile, fara biblioteci de componente. */
+:root {
+  --text: #1f2933;
+  --text-slab: #616e7c;
+  --fundal: #f5f7fa;
+  --card: #ffffff;
+  --margine: #d9e2ec;
+  --accent: #0b6e99;
+  --accent-inchis: #095578;
+  --rosu: #c62828;
+  --rosu-fundal: #fdecea;
+  --albastru: #1565c0;
+  --albastru-fundal: #e3f0fc;
+  --verde: #2e7d32;
+  --verde-fundal: #e8f5e9;
+  font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--fundal);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 1rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin: 1.5rem 0 0.75rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* bara de navigare */
+.bara {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--accent);
+  color: white;
+}
+
+.bara .logo {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.bara nav {
+  display: flex;
+  gap: 1.25rem;
+  flex: 1;
+}
+
+.bara nav a {
+  color: #d6eaf5;
+  text-decoration: none;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+.bara nav a.active {
+  color: white;
+  border-bottom-color: white;
+}
+
+.bara .utilizator {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.pagina {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--margine);
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+/* formulare si butoane */
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.9rem;
+  color: var(--text-slab);
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--text);
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--margine);
+  border-radius: 6px;
+  background: white;
+}
+
+button {
+  font: inherit;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-inchis);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.secundar {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+
+.eroare {
+  color: var(--rosu);
+  background: var(--rosu-fundal);
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+}
+
+.gol {
+  color: var(--text-slab);
+}
+
+/* pagina de autentificare */
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.login form {
+  width: 340px;
+}
+
+.login h1 {
+  color: var(--accent);
+  text-align: center;
+}
+
+.login button {
+  width: 100%;
+}
+
+/* eticheta starii unei valori */
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge.normal {
+  color: var(--verde);
+  background: var(--verde-fundal);
+}
+
+.badge.sub_prag {
+  color: var(--albastru);
+  background: var(--albastru-fundal);
+}
+
+.badge.peste_prag {
+  color: var(--rosu);
+  background: var(--rosu-fundal);
+}

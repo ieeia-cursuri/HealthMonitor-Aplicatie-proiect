@@ -28,7 +28,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-06` | Ingestia măsurătorilor | [06-ingestia-masuratorilor](docs/06-ingestia-masuratorilor.md) | publicată |
 | `etapa-07` | Rapoarte și teste automate | [07-rapoarte-teste](docs/07-rapoarte-teste.md) | publicată |
 | `etapa-08` | Autentificare și autorizare | [08-autentificare-autorizare](docs/08-autentificare-autorizare.md) | publicată |
-| `etapa-09` | Interfața web: Vite și React | – | urmează |
+| `etapa-09` | Interfața web: Vite și React | [09-interfata-web](docs/09-interfata-web.md) | publicată |
 | `etapa-10` | Lista și fișa pacientului | – | urmează |
 | `etapa-11` | Grafice și alarme | – | urmează |
 | `etapa-12` | Monitorizare în timp real: WebSocket | – | urmează |
@@ -57,6 +57,38 @@ docker exec -it hm-db psql -U postgres -d healthmonitor -c "SELECT count(*) FROM
 ```
 
 La prima pornire, scripturile din `sql/` creează și populează baza (Anexa A). Pentru a o recrea de la zero: `docker compose down -v`, apoi din nou `docker compose up -d db`. Dacă portul 5432 este ocupat, creează un fișier `.env` cu linia `DB_PORT=5433`.
+
+## Pornirea aplicației
+
+Cu baza de date pornită, fiecare parte rulează în terminalul ei, din folderul proiectului. Fiecare parte există de la lucrarea în care apare: serverul de la Lucrarea 3, simulatorul de la Lucrarea 2 (trimite date serverului de la Lucrarea 6), interfața de la Lucrarea 9.
+
+Serverul (API-ul):
+
+```powershell
+cd api
+copy .env.example .env      # o singura data; portul din DATABASE_URL = DB_PORT
+npm install
+npx prisma generate
+npm run start:dev           # http://localhost:3000/api/docs
+```
+
+Simulatorul:
+
+```powershell
+cd simulator
+npm install
+npm start
+```
+
+Interfața web:
+
+```powershell
+cd web
+npm install
+npm run dev                 # http://localhost:5173
+```
+
+Conturile de test: `admin@clinica.ro`, `andrei.popescu@clinica.ro`, `maria.ionescu@clinica.ro`, toate cu parola `parola123` (Anexa A).
 
 ## Cum folosești o etapă
 

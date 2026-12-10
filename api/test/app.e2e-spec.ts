@@ -194,4 +194,44 @@ describe('HealthMonitor API (e2e)', () => {
       expect(r.body.message).toBe('Momentul masurarii nu poate fi in viitor');
     });
   });
+  // lucrarea 7: rapoartele ----------------------------------------------
+  describe('rapoarte', () => {
+    it('ultimele valori ale pacientului, cu starea fiecareia', async () => {
+      const r = await request(app.getHttpServer()).get('/api/pacienti/1/ultimele-valori').expect(200);
+      expect(r.body.map((u: { cod: string }) => u.cod)).toEqual(['BP_DIA', 'BP_SYS', 'HR', 'SPO2']);
+      for (const u of r.body) {
+        expect(typeof u.valoare).toBe('number');
+        expect(['SUB_PRAG', 'NORMAL', 'PESTE_PRAG']).toContain(u.stare);
+      }
+    });
+
+    it('seria de timp agregata pe ore', async () => {
+      const r = await request(app.getHttpServer())
+        .get('/api/pacienti/1/serie?cod=HR&ore=6&pas=1 hour')
+        .expect(200);
+      expect(r.body.length).toBeGreaterThan(0);
+      for (const p of r.body) {
+        expect(p.minim).toBeLessThanOrEqual(p.medie);
+        expect(p.medie).toBeLessThanOrEqual(p.maxim);
+        expect(new Date(p.t).getUTCMinutes()).toBe(0); // intervale de o ora
+      }
+    });
+
+    it('un pas care nu este in lista este refuzat cu 400', () => {
+      return request(app.getHttpServer()).get('/api/pacienti/1/serie?cod=HR&pas=7 minutes').expect(400);
+    });
+
+    it('statisticile zilnice, pe zilele calendarului local', async () => {
+      const r = await request(app.getHttpServer()).get('/api/pacienti/1/statistici?zile=2').expect(200);
+      const hr = r.body.filter((s: { cod: string }) => s.cod === 'HR');
+      expect(hr.length).toBeGreaterThan(0);
+      expect(hr.length).toBeLessThanOrEqual(2);
+      expect(hr[0].zi).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(hr[0].nr_anormale).toBeLessThanOrEqual(hr[0].nr_valori);
+    });
+
+    it('rapoartele unui pacient inexistent raspund cu 404', () => {
+      return request(app.getHttpServer()).get('/api/pacienti/99/statistici').expect(404);
+    });
+  });
 });

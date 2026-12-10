@@ -12,7 +12,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-04` – Prisma
 - [x] `etapa-05` – CRUD, validare, Swagger
 - [x] `etapa-06` – Ingestia măsurătorilor: `sql/08_drepturi_api.sql`, `POST /api/masuratori`
-- [ ] `etapa-07` – Rapoarte și teste automate
+- [x] `etapa-07` – Rapoarte și teste automate
 - [ ] `etapa-08` – Autentificare și autorizare: `sql/07_utilizatori.sql`, JWT
 - [ ] `etapa-09` – Interfața web: `web/` (Vite, React)
 - [ ] `etapa-10` – Lista și fișa pacientului
@@ -77,3 +77,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
   - `MasuratoriService` nu anunță încă măsurătoarea în timp real (`this.live`, Lucrarea 12), iar ruta nu are `@Public()` (autentificarea apare în Lucrarea 8).
   - Un moment de măsurare din viitor încalcă `ck_mas_timp` și primea 500. Serviciul îl transformă în 400, cu mesaj clar.
   - Testele e2e ale ingestiei (în îndrumar, în Lucrarea 7) și testele `HttpSender` (cu `fetch` simulat) sunt adăugate aici.
+- Lucrarea 7: rutele rapoartelor sunt `pacienti/:id/ultimele-valori`, `/serie`, `/statistici`, ca în lucrările 9–10 ale îndrumarului. Lecția 6 („Lucrează singur”) le spunea `/ultimele`; lecția 7 corectează.
+  - Statisticile zilnice nu citesc view-ul `v_statistici_zilnice`. View-ul grupează cu `date_trunc('day', …)` în fusul orar al sesiunii, iar sesiunea Prisma este în UTC (Lucrarea 4). Ziua s-ar fi terminat la 02:00/03:00, ora României. Interogarea grupează explicit pe ziua din `Europe/Bucharest`.
+  - Lista de pași a seriei (`PASI`) nu este dată în îndrumar: `1 minute`, `5 minutes`, `15 minutes`, `1 hour`, cu cel mult 168 de ore (7 zile). Interfața din Lucrarea 10 folosește 5 minute / 6 ore, 15 minute / 24 de ore și o oră / 7 zile.
+  - Rapoartele verifică existența pacientului prin `PacientiService.unul` (404). În Lucrarea 8, aceeași metodă verifică și dreptul medicului.

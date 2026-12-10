@@ -18,7 +18,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-10` – Lista și fișa pacientului
 - [x] `etapa-11` – Grafice și alarme
 - [x] `etapa-12` – WebSocket
-- [ ] `etapa-13` – Livrarea cu Docker
+- [x] `etapa-13` – Livrarea cu Docker
 - [ ] `etapa-14` – Predarea proiectului
 
 ## Decizii (2026-12-10)
@@ -112,3 +112,9 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
   - Testele e2e pornesc serverul pe un port liber (`app.listen(0)`) și se conectează cu `socket.io-client`. Ele verifică trei lucruri: respingerea unui token invalid, filtrarea pe camere (doi medici, administratorul) și evenimentul `alarma`. Total: 34 de teste e2e.
   - Testul interfeței (`web/test/monitor.test.tsx`) înlocuiește `socket.io-client` cu un socket simulat (`vi.mock`).
   - Pagina de monitorizare este cea din îndrumar. Bannerul de alarmă și măsurarea întârzierii sunt în soluție.
+- Lucrarea 13: `docker-compose.yml` păstrează portul bazei pentru dezvoltare (serverul pornit cu `npm run start:dev` are nevoie de el), dar numai pe `127.0.0.1`. Din rețea, singurul port accesibil rămâne cel al interfeței. Îndrumarul scoate portul bazei de date.
+  - `container_name: hm-db`, montarea `./data` și healthcheck-ul cu `-h 127.0.0.1` rămân din etapa 0.
+  - Imaginea simulatorului rulează `node --import tsx`, cu `STOPSIGNAL SIGINT`, ca `docker compose stop` să-l oprească la fel ca Ctrl+C. Îndrumarul nu dă Dockerfile-ul simulatorului.
+  - `.dockerignore` în `api/`, `web/`, `simulator/`; `.env.example` la rădăcină, pentru variabilele lui Docker Compose.
+  - Imaginea serverului rămâne mare (1,14 GB): `@prisma/client` aduce CLI-ul `prisma` ca dependență peer, iar `--omit=peer` nu îl scoate. Varianta simplă din îndrumar este păstrată, iar dimensiunile reale sunt explicate în lecție.
+  - Verificarea s-a făcut pe o bază nouă, într-un proiect separat (`-p hm-livrare`): pornirea completă, profilul `demo`, WebSocket prin nginx, schimbarea `JWT_SECRET`, a doua pornire fără reinițializare.

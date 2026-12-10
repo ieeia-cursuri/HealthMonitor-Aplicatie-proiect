@@ -1,11 +1,17 @@
-# Aplicatia web HealthMonitor - serviciile Docker.
-# Deocamdata doar baza de date (Anexa A). Serverul, interfata si simulatorul
-# se adauga in lucrarea 13.
+# Aplicatia web HealthMonitor - serviciile Docker (lucrarea 13).
 #
-# Pornire:  docker compose up -d db
+#   docker compose up -d db                        doar baza de date (pentru dezvoltare)
+#   docker compose up -d --build                   baza + server + interfata: http://localhost:8080
+#   docker compose --profile demo up -d --build    ... plus simulatorul
+#   docker compose logs -f api                     mesajele serverului
+#   docker compose down                            oprire (datele raman in volum)
+#
 # La PRIMA pornire (volum gol), PostgreSQL ruleaza automat, in ordine alfabetica,
 # scripturile din sql/ (montat in /docker-entrypoint-initdb.d): baza se creeaza
 # si se populeaza singura. Pentru a o recrea de la zero: docker compose down -v
+#
+# Secretele si porturile se pot schimba intr-un fisier .env langa acest fisier
+# (modelul: .env.example). Fara .env se folosesc valorile implicite de laborator.
 services:
   db:
     image: postgres:18
@@ -17,10 +23,12 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}     # doar pentru laboratorul local
     command: ["postgres", "-c", "timezone=Europe/Bucharest"]
     ports:
-      - "${DB_PORT:-5432}:5432"                       # alt port: DB_PORT=5433 in fisierul .env
+      # doar pe calculatorul local (127.0.0.1), pentru serverul pornit cu "npm run start:dev";
+      # alt port: DB_PORT=5433 in fisierul .env
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - hm-data:/var/lib/postgresql                   # datele bazei (persista intre reporniri)
-      - ./sql:/docker-entrypoint-initdb.d:ro          # scripturile 01-06, rulate la prima pornire
+      - ./sql:/docker-entrypoint-initdb.d:ro          # scripturile 01-08, rulate la prima pornire
       - ./data:/data:ro                               # fisierul CSV importat de 02_seed.sql
     healthcheck:
       # -h 127.0.0.1: serverul temporar din timpul initializarii nu asculta pe TCP,
@@ -29,6 +37,38 @@ services:
       interval: 3s
       timeout: 3s
       retries: 40
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      # "db" este numele serviciului bazei de date, in reteaua interna a containerelor
+      DATABASE_URL: postgresql://hm_app:hm_app_parola@db:5432/healthmonitor
+      JWT_SECRET: ${JWT_SECRET:-schimba-acest-secret-in-productie}
+      DEVICE_KEY: ${DEVICE_KEY:-cheie-dispozitive-dev}
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+    # fara "ports": serverul este accesibil doar prin nginx (serviciul web)
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"                        # singurul port publicat
+    depends_on:
+      - api
+
+  simulator:
+    build: ./simulator
+    profiles: ["demo"]                                # porneste doar cu: docker compose --profile demo up
+    environment:
+      API_URL: http://api:3000/api
+      DEVICE_KEY: ${DEVICE_KEY:-cheie-dispozitive-dev}
+      PERIOADA_MS: 5000
+    depends_on:
+      - api
 
 volumes:
   hm-data:

@@ -1,0 +1,6 @@
+# nu se copiaza in imagine: se refac in timpul build-ului sau sunt locale
+node_modules
+dist
+src/generated
+.env
+*.tsbuildinfo

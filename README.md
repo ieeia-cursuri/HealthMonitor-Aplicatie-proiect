@@ -32,7 +32,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-10` | Lista și fișa pacientului | [10-lista-fisa-pacient](docs/10-lista-fisa-pacient.md) | publicată |
 | `etapa-11` | Grafice și alarme | [11-grafice-alarme](docs/11-grafice-alarme.md) | publicată |
 | `etapa-12` | Monitorizare în timp real: WebSocket | [12-monitorizare-timp-real](docs/12-monitorizare-timp-real.md) | publicată |
-| `etapa-13` | Livrarea aplicației cu Docker | – | urmează |
+| `etapa-13` | Livrarea aplicației cu Docker | [13-livrare-docker](docs/13-livrare-docker.md) | publicată |
 | `etapa-14` | Predarea proiectului | – | urmează |
 
 Anexa A – [Baza de date HealthMonitor: creare și populare](docs/anexa-a-baza-de-date.md)
@@ -87,6 +87,8 @@ cd web
 npm install
 npm run dev                 # http://localhost:5173
 ```
+
+Totul în Docker, fără Node.js instalat (de la Lucrarea 13): `docker compose up -d --build` pornește baza, serverul și interfața la http://localhost:8080. Cu `--profile demo` pornește și simulatorul.
 
 Conturile de test: `admin@clinica.ro`, `andrei.popescu@clinica.ro`, `maria.ionescu@clinica.ro`, toate cu parola `parola123` (Anexa A).
 

@@ -141,3 +141,30 @@ export const dataNasterii = (iso: string) => new Date(iso).toLocaleDateString('r
 // Momentul unei masurari, in ora locala: 10.12.2026, 17:30
 export const momentRo = (iso: string) =>
   new Date(iso).toLocaleString('ro-RO', { dateStyle: 'short', timeStyle: 'short' })
+
+// ---- grafice si alarme (lucrarea 11) ----
+
+// un punct al seriei agregate: GET /api/pacienti/:id/serie?cod=&ore=&pas=
+export interface PunctSerie {
+  t: string // inceputul intervalului
+  medie: number
+  minim: number
+  maxim: number
+  n: number // cate masuratori are intervalul
+}
+
+// o alarma neconfirmata: GET /api/alarme
+export interface Alarma {
+  id: number
+  tip: 'SUB_PRAG' | 'PESTE_PRAG'
+  generata_la: string
+  pacient_id: number
+  pacient: string
+  medic_id: number
+  cod: string
+  unitate: string
+  valoare: number
+  prag_min: number
+  prag_max: number
+  masurat_la: string
+}

@@ -16,7 +16,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-08` – Autentificare și autorizare: `sql/07_utilizatori.sql`, JWT
 - [x] `etapa-09` – Interfața web: `web/` (Vite, React)
 - [x] `etapa-10` – Lista și fișa pacientului
-- [ ] `etapa-11` – Grafice și alarme
+- [x] `etapa-11` – Grafice și alarme
 - [ ] `etapa-12` – WebSocket
 - [ ] `etapa-13` – Livrarea cu Docker
 - [ ] `etapa-14` – Predarea proiectului
@@ -101,3 +101,8 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
   - Fișa afișează datele personale, dispozitivele, ultimele valori (la 15 s) și statisticile pe 3 zile. Consultațiile rămân în soluție, ca în Anexa F a îndrumarului.
   - Formularul: medicul nu poate schimba medicul curant (câmp dezactivat). Pentru medic, crearea dă 403 de la server.
   - Testele interfeței: `test/ajutor.tsx` (server simulat, utilizator autentificat) și `test/pacienti.test.tsx` (7 teste).
+- Lucrarea 11: graficul (`web/src/components/GraficParametru.tsx`) este cel din îndrumar, plus un mesaj când intervalul nu are măsurători. Starea intervalului se numește `perioada`, ca să nu acopere funcția globală `setInterval`.
+  - Pagina de alarme afișează eroarea confirmării (de exemplu 409) și numărul alarmelor afișate (serverul întoarce cel mult 100).
+  - Eticheta de stare (`.badge`) nu se mai rupe pe două rânduri (`white-space: nowrap`).
+  - Testele: `web/test/grafice-alarme.test.tsx` (5 teste). Recharts are nevoie de `ResizeObserver`, pe care jsdom nu îl are; testul îl înlocuiește cu o clasă goală.
+  - `vite build` avertizează că pachetul JavaScript depășește 500 kB (742 kB, 218 kB comprimat), din cauza Recharts. Avertismentul este explicat în lecție, fără împărțirea codului.

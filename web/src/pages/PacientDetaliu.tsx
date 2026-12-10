@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
-import { api, dataNasterii, momentRo, type Detaliu, type StatisticaZi, type UltimaValoare } from '../api'
+import { api, dataNasterii, momentRo, type Detaliu, type Parametru, type StatisticaZi, type UltimaValoare } from '../api'
+import GraficParametru from '../components/GraficParametru'
 import StareBadge from '../components/StareBadge'
 
 // Fisa pacientului: trei interogari independente, fiecare cu starea ei de incarcare.
@@ -20,6 +21,8 @@ export default function PacientDetaliu() {
   if (pacient.isPending) return <p className="gol">Se încarcă…</p>
   if (pacient.error) return <p className="eroare">{pacient.error.message}</p>
   const p = pacient.data
+  // parametrii masurati de dispozitivele pacientului (pentru grafic)
+  const parametri: Parametru[] = p.dispozitive.flatMap((d) => d.dispozitiv_parametri.map((dp) => dp.parametri))
 
   return (
     <>
@@ -100,6 +103,8 @@ export default function PacientDetaliu() {
           </table>
         )}
       </div>
+
+      {parametri.length > 0 && <GraficParametru pacientId={id} parametri={parametri} />}
 
       <div className="card">
         <h2>Statistici zilnice (ultimele 3 zile)</h2>

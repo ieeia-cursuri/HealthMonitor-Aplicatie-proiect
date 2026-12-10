@@ -179,6 +179,7 @@ button.secundar {
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .badge.normal {
@@ -314,4 +315,22 @@ dd {
 
 .grila > .card {
   margin-top: 0;
+}
+
+/* ---- lucrarea 11: grafice ---- */
+
+/* butoane alaturate (alegerea intervalului) */
+.grup {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.grup button {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.titlu h2 {
+  margin: 0;
+  flex: 1;
 }

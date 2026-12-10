@@ -30,7 +30,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-08` | Autentificare și autorizare | [08-autentificare-autorizare](docs/08-autentificare-autorizare.md) | publicată |
 | `etapa-09` | Interfața web: Vite și React | [09-interfata-web](docs/09-interfata-web.md) | publicată |
 | `etapa-10` | Lista și fișa pacientului | [10-lista-fisa-pacient](docs/10-lista-fisa-pacient.md) | publicată |
-| `etapa-11` | Grafice și alarme | – | urmează |
+| `etapa-11` | Grafice și alarme | [11-grafice-alarme](docs/11-grafice-alarme.md) | publicată |
 | `etapa-12` | Monitorizare în timp real: WebSocket | – | urmează |
 | `etapa-13` | Livrarea aplicației cu Docker | – | urmează |
 | `etapa-14` | Predarea proiectului | – | urmează |

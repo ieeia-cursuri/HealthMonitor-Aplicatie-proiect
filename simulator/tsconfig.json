@@ -6,9 +6,9 @@
     "moduleResolution": "nodenext",
     "strict": true,                // toate verificarile de tip
     "outDir": "dist",              // codul compilat (npx tsc), daca e nevoie
-    "rootDir": "src",
+    "rootDir": ".",
     "types": ["node"],
     "skipLibCheck": true
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

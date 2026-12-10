@@ -4,10 +4,7 @@ import { PrismaClient } from '../generated/prisma/client.js';
 
 // Un singur client Prisma pentru toata aplicatia, injectat in servicii.
 @Injectable()
-export class PrismaService
-  extends PrismaClient
-  implements OnModuleInit, OnModuleDestroy
-{
+export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   constructor() {
     super({
       adapter: new PrismaPg({

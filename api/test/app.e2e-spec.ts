@@ -1,10 +1,11 @@
 import 'dotenv/config';
 import '../src/common/bigint-json.js';
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { PrismaExceptionFilter } from '../src/common/prisma-exception.filter.js';
 
 // Teste end-to-end: pornesc aplicatia completa si trimit cereri HTTP reale.
 // Necesita baza de date HealthMonitor pornita (cu datele initiale din scripturile sql/).
@@ -17,6 +18,14 @@ describe('HealthMonitor API (e2e)', () => {
     }).compile();
     app = modul.createNestApplication();
     app.setGlobalPrefix('api');
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
+    app.useGlobalFilters(new PrismaExceptionFilter());
     await app.init();
   });
 
@@ -25,33 +34,26 @@ describe('HealthMonitor API (e2e)', () => {
   });
 
   // lucrarile 3-4 ----------------------------------------------------
-  it('GET /api/pacienti intoarce pacientii din baza de date', async () => {
-    const r = await request(app.getHttpServer())
-      .get('/api/pacienti')
-      .expect(200);
-    expect(r.body.length).toBeGreaterThanOrEqual(10);
+  it('GET /api/pacienti intoarce o pagina din pacientii bazei de date', async () => {
+    const r = await request(app.getHttpServer()).get('/api/pacienti').expect(200);
+    expect(r.body.total).toBeGreaterThanOrEqual(10);
+    expect(r.body).toMatchObject({ pagina: 1, pe_pagina: 20 });
   });
 
   it('GET /api/pacienti/1: fisa cu medic, dispozitive si consultatii', async () => {
-    const r = await request(app.getHttpServer())
-      .get('/api/pacienti/1')
-      .expect(200);
+    const r = await request(app.getHttpServer()).get('/api/pacienti/1').expect(200);
     expect(r.body).toMatchObject({
       id: 1,
       nume: 'Matei',
       prenume: 'Ion',
       medici: { id: 1 },
     });
-    expect(r.body.dispozitive[0].dispozitiv_parametri.length).toBeGreaterThan(
-      0,
-    );
+    expect(r.body.dispozitive[0].dispozitiv_parametri.length).toBeGreaterThan(0);
     expect(r.body.consultatii.length).toBeGreaterThan(0);
   });
 
   it('orele sunt corecte (sesiunea bazei de date in UTC)', async () => {
-    const r = await request(app.getHttpServer())
-      .get('/api/pacienti/1')
-      .expect(200);
+    const r = await request(app.getHttpServer()).get('/api/pacienti/1').expect(200);
     // in baza: 2027-09-01 10:00 ora Romaniei (+03) = 07:00 UTC
     const c = r.body.consultatii.find((x: { diagnostic: string }) =>
       x.diagnostic.startsWith('Hipertensiune'),
@@ -64,16 +66,12 @@ describe('HealthMonitor API (e2e)', () => {
   });
 
   it('GET /api/pacienti/abc raspunde cu 400 (ParseIntPipe)', async () => {
-    const r = await request(app.getHttpServer())
-      .get('/api/pacienti/abc')
-      .expect(400);
+    const r = await request(app.getHttpServer()).get('/api/pacienti/abc').expect(400);
     expect(r.body.message).toContain('numeric string is expected');
   });
 
   it('GET /api/parametri: pragurile sunt numere, nu text', async () => {
-    const r = await request(app.getHttpServer())
-      .get('/api/parametri')
-      .expect(200);
+    const r = await request(app.getHttpServer()).get('/api/parametri').expect(200);
     expect(r.body).toHaveLength(5);
     const hr = r.body.find((p: { cod: string }) => p.cod === 'HR');
     expect(hr).toMatchObject({ denumire: 'Puls', prag_min: 60, prag_max: 100 });
@@ -82,5 +80,70 @@ describe('HealthMonitor API (e2e)', () => {
   it('GET /api/medici', async () => {
     const r = await request(app.getHttpServer()).get('/api/medici').expect(200);
     expect(r.body.map((m: { nume: string }) => m.nume)).toContain('Popescu');
+  });
+
+  // lucrarea 5 -------------------------------------------------------
+  const nou = {
+    cnp: '2900101226799',
+    nume: 'Test',
+    prenume: 'Ana',
+    data_nasterii: '1990-01-01',
+    sex: 'F',
+    medic_id: 1,
+  };
+
+  it('cautare si paginare: ?cautare=ru&pagina=1&pe_pagina=2', async () => {
+    const r = await request(app.getHttpServer())
+      .get('/api/pacienti?cautare=ru&pagina=1&pe_pagina=2')
+      .expect(200);
+    expect(r.body.pe_pagina).toBe(2);
+    expect(r.body.date.length).toBeLessThanOrEqual(2);
+    for (const p of r.body.date) expect(`${p.nume} ${p.prenume}`.toLowerCase()).toContain('ru');
+  });
+
+  it('valideaza datele unui pacient nou: toate erorile deodata', async () => {
+    const r = await request(app.getHttpServer())
+      .post('/api/pacienti')
+      .send({
+        cnp: '123',
+        nume: '',
+        prenume: 'Y',
+        data_nasterii: '2000-01-01',
+        sex: 'Z',
+        medic_id: '1',
+        rol: 'x',
+      })
+      .expect(400);
+    const mesaje = r.body.message.join(' | ');
+    expect(mesaje).toContain('property rol should not exist');
+    expect(mesaje).toContain('CNP');
+    expect(mesaje).toContain('sex must be one of the following values: M, F');
+    expect(mesaje).toContain('medic_id must be an integer number');
+  });
+
+  it('CRUD: creeaza (201), CNP duplicat (409), modifica (200), sterge (204)', async () => {
+    const c = await request(app.getHttpServer()).post('/api/pacienti').send(nou).expect(201);
+    expect(c.body).toMatchObject({ cnp: nou.cnp, nume: 'Test' });
+    const id = c.body.id;
+    try {
+      const d = await request(app.getHttpServer()).post('/api/pacienti').send(nou).expect(409);
+      expect(d.body).toMatchObject({ cod: 'P2002' });
+      const m = await request(app.getHttpServer())
+        .patch(`/api/pacienti/${id}`)
+        .send({ telefon: '0700111222' })
+        .expect(200);
+      expect(m.body).toMatchObject({ telefon: '0700111222', nume: 'Test' });
+    } finally {
+      await request(app.getHttpServer()).delete(`/api/pacienti/${id}`).expect(204);
+    }
+    await request(app.getHttpServer()).delete(`/api/pacienti/${id}`).expect(404);
+  });
+
+  it('un medic inexistent este refuzat cu 400 (cheie straina, P2003)', async () => {
+    const r = await request(app.getHttpServer())
+      .post('/api/pacienti')
+      .send({ ...nou, cnp: '2900101226798', medic_id: 999 })
+      .expect(400);
+    expect(r.body.cod).toBe('P2003');
   });
 });

@@ -10,7 +10,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-02` – POO în TypeScript: simulatorul de senzori
 - [x] `etapa-03` – Primul server NestJS: `api/`
 - [x] `etapa-04` – Prisma
-- [ ] `etapa-05` – CRUD, validare, Swagger
+- [x] `etapa-05` – CRUD, validare, Swagger
 - [ ] `etapa-06` – Ingestia măsurătorilor: `sql/08_drepturi_api.sql`, `POST /api/masuratori`
 - [ ] `etapa-07` – Rapoarte și teste automate
 - [ ] `etapa-08` – Autentificare și autorizare: `sql/07_utilizatori.sql`, JWT
@@ -65,3 +65,9 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - Lucrarea 4: fișierul de configurare Prisma se numește `prisma7.config.ts`, cum îl creează `prisma init` 7.10. `prisma init` adaugă și el instrucțiuni pentru asistenți (`.windsurf/`, `skills-lock.json`), excluse din Git.
   - Funcția `toJSON` pentru `BigInt` stă în `src/common/bigint-json.ts`, importat de `main.ts` și de teste. În îndrumar este doar în `main.ts`, iar testele nu o aveau.
   - `pretest`/`prebuild` rulează `prisma generate`, pentru că `src/generated/` nu este în Git.
+- Lucrarea 5: în îndrumar, metodele serviciului primesc deja utilizatorul curent (`u: UtilizatorCurent`, din Lucrarea 8). În etapa 5 nu există autentificare, deci semnăturile sunt fără `u`, iar restricțiile de acces apar în Lucrarea 8.
+  - Până la Lucrarea 6, API-ul se conectează ca `postgres`. Utilizatorul `hm_app` nu are drept de `DELETE` pe `pacienti`, deși îndrumarul șterge pacienți prin API. Scriptul `sql/08_drepturi_api.sql` (Lucrarea 6) va da acest drept, iar `tests/ruleaza.mjs` trece pe `hm_app` când scriptul există.
+  - Ștergerea unui pacient șterge în cascadă măsurătorile, alarmele și consultațiile lui (`ON DELETE CASCADE`), iar dispozitivele rămân nealocate (`SET NULL`). Îndrumarul nu menționează asta; lecția o semnalează.
+  - Pluginul `@nestjs/swagger` (în `nest-cli.json`) descrie DTO-urile în documentație fără decoratori `@ApiProperty`. Îndrumarul nu îl pomenește, dar fără el schemele din Swagger sunt goale.
+  - `printWidth: 110` în `.prettierrc`, ca liniile de cod să nu fie rupte la 80 de caractere în lecții.
+  - `*.tsbuildinfo` (compilare incrementală) este scos din Git.

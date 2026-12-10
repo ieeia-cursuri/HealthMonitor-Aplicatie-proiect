@@ -24,7 +24,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-02` | Programare orientată obiect în TypeScript: simulatorul de senzori | [02-simulatorul-poo](docs/02-simulatorul-poo.md) | publicată |
 | `etapa-03` | Primul server NestJS | [03-server-nestjs](docs/03-server-nestjs.md) | publicată |
 | `etapa-04` | Accesul la baza de date cu Prisma | [04-prisma](docs/04-prisma.md) | publicată |
-| `etapa-05` | CRUD, validare și documentarea API-ului | – | urmează |
+| `etapa-05` | CRUD, validare și documentarea API-ului | [05-crud-validare-swagger](docs/05-crud-validare-swagger.md) | publicată |
 | `etapa-06` | Ingestia măsurătorilor | – | urmează |
 | `etapa-07` | Rapoarte și teste automate | – | urmează |
 | `etapa-08` | Autentificare și autorizare | – | urmează |

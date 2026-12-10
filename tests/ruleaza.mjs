@@ -23,11 +23,15 @@ const PORT = process.env.TEST_DB_PORT ?? '55432';
 const PE_WINDOWS = process.platform === 'win32';
 const COMPOSE = ['compose', '-f', 'tests/docker-compose.test.yml', '-p', 'hm-app-test'];
 
+// Serverul se conecteaza la baza cu utilizatorul folosit in etapa curenta:
+// postgres pana la lucrarea 6, apoi hm_app (cu drepturi minime, sql/08_drepturi_api.sql).
+const UTILIZATOR = existsSync('sql/08_drepturi_api.sql') ? 'hm_app:hm_app_parola' : 'postgres:postgres';
+
 // variabilele de mediu primite de testele aplicatiilor (doar valori de test)
 const MEDIU_TESTE = {
   ...process.env,
   TEST_DB_PORT: PORT,
-  DATABASE_URL: `postgresql://hm_app:hm_app_parola@127.0.0.1:${PORT}/healthmonitor`,
+  DATABASE_URL: `postgresql://${UTILIZATOR}@127.0.0.1:${PORT}/healthmonitor`,
   DATABASE_URL_ADMIN: `postgresql://postgres:postgres@127.0.0.1:${PORT}/healthmonitor`,
   JWT_SECRET: 'secret-doar-pentru-teste',
   DEVICE_KEY: 'cheie-dispozitive-test',

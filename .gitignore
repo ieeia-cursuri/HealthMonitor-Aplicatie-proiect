@@ -1,7 +1,8 @@
 # pachetele npm se refac oricand cu "npm install"
 node_modules/
-# codul compilat
+# codul compilat (si fisierele de compilare incrementala)
 dist/
+*.tsbuildinfo
 # secretele locale (parole, chei); modelul lor este .env.example
 .env
 # codul generat de "prisma generate" (lucrarea 4)

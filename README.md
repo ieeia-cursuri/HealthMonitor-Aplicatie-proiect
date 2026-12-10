@@ -20,7 +20,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | Etapa | Lucrarea | Lecția | Stare |
 |----|----|----|----|
 | `etapa-00` | Introducere: aplicația, baza de date, testele | [00-introducere](docs/00-introducere.md) | publicată |
-| `etapa-01` | Mediul de lucru | – | urmează |
+| `etapa-01` | Mediul de lucru | [01-mediul-de-lucru](docs/01-mediul-de-lucru.md) | publicată |
 | `etapa-02` | Programare orientată obiect în TypeScript: simulatorul de senzori | – | urmează |
 | `etapa-03` | Primul server NestJS | – | urmează |
 | `etapa-04` | Accesul la baza de date cu Prisma | – | urmează |

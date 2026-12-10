@@ -1,0 +1,14 @@
+{
+  // Configurarea compilatorului TypeScript pentru simulator.
+  "compilerOptions": {
+    "target": "es2024",            // JavaScript modern, inteles de Node.js 24
+    "module": "nodenext",          // module ES (import / export), ca in Node.js
+    "moduleResolution": "nodenext",
+    "strict": true,                // toate verificarile de tip
+    "outDir": "dist",              // codul compilat (npx tsc), daca e nevoie
+    "rootDir": "src",
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

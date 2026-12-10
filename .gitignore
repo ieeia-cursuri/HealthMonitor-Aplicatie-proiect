@@ -6,6 +6,8 @@ dist/
 .env
 # codul generat de "prisma generate" (lucrarea 4)
 generated/
+# jurnalele programelor
+*.log
 # rapoartele testelor
 coverage/
 # fisiere temporare Word (cand documentul este deschis)

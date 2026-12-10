@@ -11,7 +11,7 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
 - [x] `etapa-03` – Primul server NestJS: `api/`
 - [x] `etapa-04` – Prisma
 - [x] `etapa-05` – CRUD, validare, Swagger
-- [ ] `etapa-06` – Ingestia măsurătorilor: `sql/08_drepturi_api.sql`, `POST /api/masuratori`
+- [x] `etapa-06` – Ingestia măsurătorilor: `sql/08_drepturi_api.sql`, `POST /api/masuratori`
 - [ ] `etapa-07` – Rapoarte și teste automate
 - [ ] `etapa-08` – Autentificare și autorizare: `sql/07_utilizatori.sql`, JWT
 - [ ] `etapa-09` – Interfața web: `web/` (Vite, React)
@@ -71,3 +71,9 @@ Etapa `etapa-NN` corespunde Lucrării N. `etapa-00` este Introducerea, împreun�
   - Pluginul `@nestjs/swagger` (în `nest-cli.json`) descrie DTO-urile în documentație fără decoratori `@ApiProperty`. Îndrumarul nu îl pomenește, dar fără el schemele din Swagger sunt goale.
   - `printWidth: 110` în `.prettierrc`, ca liniile de cod să nu fie rupte la 80 de caractere în lecții.
   - `*.tsbuildinfo` (compilare incrementală) este scos din Git.
+- Lucrarea 6: `sql/08_drepturi_api.sql` șterge întâi procedura veche (fără `p_id`). Altfel ar rămâne două proceduri cu același nume, iar un apel cu 4 argumente ar fi ambiguu.
+  - Scriptul revocă de la `hm_app` și `INSERT` pe `alarme`. În îndrumar, `hm_app` „nu are acest drept”, dar `06_roles.sql` i-l dădea. Alarmele se creează în continuare, pentru că triggerul rulează în procedura `SECURITY DEFINER`.
+  - Scriptul dă `DELETE ON pacienti` lui `hm_app` (vezi Lucrarea 5).
+  - `MasuratoriService` nu anunță încă măsurătoarea în timp real (`this.live`, Lucrarea 12), iar ruta nu are `@Public()` (autentificarea apare în Lucrarea 8).
+  - Un moment de măsurare din viitor încalcă `ck_mas_timp` și primea 500. Serviciul îl transformă în 400, cu mesaj clar.
+  - Testele e2e ale ingestiei (în îndrumar, în Lucrarea 7) și testele `HttpSender` (cu `fetch` simulat) sunt adăugate aici.

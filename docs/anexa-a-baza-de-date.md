@@ -144,3 +144,11 @@ SELECT (SELECT count(*) FROM pacienti)   AS pacienti,
 ```
 
 Numărul de măsurători și de alarme diferă puțin de la o rulare la alta: generatorul folosește valori aleatoare și ora curentă. Testul automat [`tests/db/00_baza.sql`](../tests/db/00_baza.sql) verifică toate aceste elemente pe o bază nouă, la fiecare rulare a testelor.
+
+## A.10 Drepturile serverului: `08_drepturi_api.sql`
+
+Scriptul aparține aplicației web, nu proiectului HealthMonitor DB, și apare în [Lucrarea 6](06-ingestia-masuratorilor.md). El înlocuiește procedura `sp_inregistreaza_masurare` cu o variantă `SECURITY DEFINER`, care întoarce id-ul măsurătorii. După el, `hm_app` adaugă măsurători numai prin procedură și poate șterge pacienți. Pe o bază nouă, initdb îl rulează după `06_roles.sql`.
+
+Fișierul: [`sql/08_drepturi_api.sql`](../sql/08_drepturi_api.sql)
+
+<!-- include sql/08_drepturi_api.sql -->

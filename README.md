@@ -25,7 +25,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-03` | Primul server NestJS | [03-server-nestjs](docs/03-server-nestjs.md) | publicată |
 | `etapa-04` | Accesul la baza de date cu Prisma | [04-prisma](docs/04-prisma.md) | publicată |
 | `etapa-05` | CRUD, validare și documentarea API-ului | [05-crud-validare-swagger](docs/05-crud-validare-swagger.md) | publicată |
-| `etapa-06` | Ingestia măsurătorilor | – | urmează |
+| `etapa-06` | Ingestia măsurătorilor | [06-ingestia-masuratorilor](docs/06-ingestia-masuratorilor.md) | publicată |
 | `etapa-07` | Rapoarte și teste automate | – | urmează |
 | `etapa-08` | Autentificare și autorizare | – | urmează |
 | `etapa-09` | Interfața web: Vite și React | – | urmează |

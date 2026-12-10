@@ -146,4 +146,52 @@ describe('HealthMonitor API (e2e)', () => {
       .expect(400);
     expect(r.body.cod).toBe('P2003');
   });
+  // lucrarea 6: ingestia masuratorilor --------------------------------
+  describe('POST /api/masuratori', () => {
+    const cheie = () => process.env.DEVICE_KEY!;
+    const trimite = (corp: object) =>
+      request(app.getHttpServer()).post('/api/masuratori').set('x-device-key', cheie()).send(corp);
+
+    it('fara cheia dispozitivului raspunde cu 401', () => {
+      return request(app.getHttpServer())
+        .post('/api/masuratori')
+        .send({ serie: 'HM-CARD-0001', cod: 'HR', valoare: 72 })
+        .expect(401);
+    });
+
+    it('inregistreaza o masuratoare si genereaza alarma', async () => {
+      const r = await trimite({ serie: 'HM-CARD-0001', cod: 'HR', valoare: 131 }).expect(201);
+      expect(r.body).toMatchObject({
+        pacient_id: 1,
+        medic_id: 1,
+        cod: 'HR',
+        valoare: 131,
+        stare: 'PESTE_PRAG',
+        alarma: true,
+      });
+    });
+
+    it('o valoare normala nu genereaza alarma', async () => {
+      const r = await trimite({ serie: 'HM-CARD-0001', cod: 'HR', valoare: 72 }).expect(201);
+      expect(r.body).toMatchObject({ stare: 'NORMAL', alarma: false });
+    });
+
+    it('respinge o valoare imposibila fizic (triggerul din baza de date)', async () => {
+      const r = await trimite({ serie: 'HM-CARD-0001', cod: 'HR', valoare: 400 }).expect(400);
+      expect(r.body.message).toContain('imposibila');
+    });
+
+    it('respinge un dispozitiv necunoscut si un parametru nemasurat (procedura)', async () => {
+      const a = await trimite({ serie: 'XX', cod: 'HR', valoare: 70 }).expect(400);
+      expect(a.body.message).toBe('Dispozitiv necunoscut: XX');
+      const b = await trimite({ serie: 'HM-CARD-0001', cod: 'TEMP', valoare: 37 }).expect(400);
+      expect(b.body.message).toBe('Dispozitivul HM-CARD-0001 nu masoara parametrul TEMP');
+    });
+
+    it('respinge un moment din viitor (constrangerea ck_mas_timp)', async () => {
+      const maine = new Date(Date.now() + 86_400_000).toISOString();
+      const r = await trimite({ serie: 'HM-CARD-0001', cod: 'HR', valoare: 72, moment: maine }).expect(400);
+      expect(r.body.message).toBe('Momentul masurarii nu poate fi in viitor');
+    });
+  });
 });

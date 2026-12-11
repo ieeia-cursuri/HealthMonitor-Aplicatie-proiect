@@ -14,6 +14,33 @@
   .md-sidebar { width: 18rem; }
 }
 
+/* legatura spre portal, primul element din meniu: arata ca un buton */
+.md-nav--primary a.md-nav__link[href="https://ieeia-cursuri.github.io/"] {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0.6rem 0.8rem 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--md-primary-fg-color);
+  border-radius: 0.3rem;
+  color: var(--md-primary-fg-color);
+  font-weight: 700;
+}
+@media screen and (max-width: 76.234375em) {
+  .md-nav--primary a.md-nav__link[href="https://ieeia-cursuri.github.io/"] { margin: 0.6rem 0.8rem; }
+}
+.md-nav--primary a.md-nav__link[href="https://ieeia-cursuri.github.io/"]::before {
+  content: "←";
+}
+.md-nav--primary a.md-nav__link[href="https://ieeia-cursuri.github.io/"]:hover {
+  background: var(--md-primary-fg-color);
+  color: var(--md-primary-bg-color);
+}
+[data-md-color-scheme="slate"] .md-nav--primary a.md-nav__link[href="https://ieeia-cursuri.github.io/"] {
+  border-color: var(--md-accent-fg-color);
+  color: var(--md-accent-fg-color);
+}
+
 /* butoanele etapei, sub titlul lectiei */
 .etapa {
   margin: 0 0 1.5rem;

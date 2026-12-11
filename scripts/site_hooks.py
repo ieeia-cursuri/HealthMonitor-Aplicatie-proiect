@@ -6,13 +6,14 @@
 #   - legaturile spre fisiere care nu sunt pe site (sql/, src/, tests/ ...) duc la fisierul de pe GitHub;
 #   - casetele GitHub (> [!NOTE] + **Titlu**) devin casete MkDocs, cu aceleasi nume ca in Word;
 #   - <details><summary>Răspunsuri</summary> devine o caseta pliabila;
-#   - sub titlul fiecarei lectii NN-*.md apar butoanele etapei (cod, Word, diferente, solutii).
+#   - sub titlul fiecarei lectii NN-*.md apar butoanele etapei (cod, Word, diferente, solutii);
+#   - primul element din meniu duce la portalul cu toate cursurile (https://<organizatie>.github.io/).
 import posixpath
 import re
 from pathlib import Path
 
 from mkdocs.structure.files import File
-from mkdocs.structure.nav import Section
+from mkdocs.structure.nav import Link, Section
 
 ROOT = Path(__file__).resolve().parent.parent
 SOLUTIONS = "solutii"
@@ -92,7 +93,14 @@ def on_nav(nav, config, files):
                 rename(item.children)
 
     rename(nav.items)
+    # legatura spre portal, deasupra paginilor cursului (stilul ei: a[href=portal] in site.css)
+    nav.items.insert(0, Link("Toate cursurile IEEIA", portal_url(config)))
     return nav
+
+
+def portal_url(config):
+    org = repo_url(config).split("/")[-2]
+    return f"https://{org}.github.io/"
 
 
 # ---------------------------------------------------------------- continutul paginilor

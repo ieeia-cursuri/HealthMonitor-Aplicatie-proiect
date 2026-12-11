@@ -7,7 +7,7 @@ site_url: https://ieeia-cursuri.github.io/HealthMonitor-Aplicatie-proiect/
 repo_url: https://github.com/ieeia-cursuri/HealthMonitor-Aplicatie-proiect
 repo_name: HealthMonitor-Aplicatie-proiect
 edit_uri: ""
-copyright: Cursuri IEEIA – <a href="https://github.com/ieeia-cursuri">github.com/ieeia-cursuri</a>
+copyright: <a href="https://ieeia-cursuri.github.io/">Cursuri IEEIA – toate cursurile</a> · <a href="https://github.com/ieeia-cursuri">github.com/ieeia-cursuri</a>
 
 docs_dir: docs
 site_dir: _site

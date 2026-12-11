@@ -335,21 +335,27 @@ git commit -m "Lucrarea 6: serviciul masuratorilor"
 > [!NOTE]
 > **Commit-uri dese, ca niște puncte de salvare dintr-un joc.** De fiecare dată când ceva merge (un test trece, o rută răspunde, o pagină se afișează), fă un commit. Dacă după aceea strici ceva, te întorci la ultimul punct bun.
 
-**Nivelul 3: copia online.** Repository-ul îndrumarului se poate doar citi: **nu poți face `git push` în el**. Îți faci deci propria copie pe GitHub, numită **fork**:
+**Nivelul 3: copia online.** Repository-ul îndrumarului este complet: toate etapele sunt deja publicate. De aceea, după `git clone` ai pe calculator **tot proiectul de referință**: istoricul, toate etapele și toate tag-urile. Nu mai ai nevoie de repository-ul îndrumarului ca să lucrezi. Pentru o copie de siguranță online, îți faci **propriul repository** pe GitHub și lucrezi în el complet independent. Poate fi **public** sau **privat**; privat înseamnă că rezolvările tale nu sunt vizibile pentru alții.
 
-1. Intră în cont pe GitHub (unul gratuit e suficient) și deschide https://github.com/ieeia-cursuri/HealthMonitor-Aplicatie-proiect.
-2. Apasă **Fork** (sus, în dreapta), apoi **Create fork**. Pe GitHub apare repository-ul `numele-tau/HealthMonitor-Aplicatie-proiect`, unde `numele-tau` este numele contului tău. Un fork al unui repository public este și el public.
-3. În folderul proiectului de pe calculator, adaugă copia ta ca a doua adresă (*remote*), cu numele `al-meu`, apoi trimite ramura:
+1. Pe GitHub (un cont gratuit e suficient): **New repository** (butonul **+** din dreapta sus) → un nume, de exemplu `healthmonitor-app` → **Public** sau **Private** → **nu** bifa *Add a README*: repository-ul trebuie să fie gol → **Create repository**.
+2. În folderul proiectului de pe calculator:
 
 ```powershell
-git remote add al-meu https://github.com/numele-tau/HealthMonitor-Aplicatie-proiect.git
-git push -u al-meu lucrul-meu
+git remote set-url origin https://github.com/numele-tau/healthmonitor-app.git
+git push -u origin --all
+git push origin --tags
 ```
 
-`origin` rămâne adresa îndrumarului, de unde primești etapele. `al-meu` este adresa ta, unde îți salvezi munca. `-u` (*upstream*) ține minte legătura dintre ramura `lucrul-meu` și copia ei online. După aceea, un simplu `git push` e suficient. La primul push, Git îți cere să te autentifici pe GitHub, într-o fereastră a browserului.
+`numele-tau` este numele contului tău de GitHub, iar `healthmonitor-app` numele ales pentru repository.
+
+- `git remote set-url origin ...` schimbă adresa lui `origin` (adresa de la care ai clonat): până acum era repository-ul îndrumarului, de acum este repository-ul tău.
+- `git push -u origin --all` trimite toate ramurile (`main` și ramurile tale, de exemplu `lucrul-meu`). `-u` (*upstream*) ține minte legătura dintre fiecare ramură și copia ei online; după aceea, un simplu `git push` e suficient.
+- `git push origin --tags` trimite tag-urile, adică etapele (`etapa-00` … `etapa-14`). Astfel, și repository-ul tău online are toate etapele, pentru comparații.
+
+La primul push, Git îți cere să te autentifici pe GitHub, într-o fereastră a browserului.
 
 > [!NOTE]
-> **Livrabilul temelor** (secțiunea 0.11) se încarcă tot cu `git push`. Dacă cadrul didactic ți-a dat un alt repository pentru proiect, folosește adresa lui în locul fork-ului, în comanda `git remote add`.
+> **Livrabilul temelor** (secțiunea 0.11) se încarcă tot cu `git push`, în repository-ul tău. Dacă cadrul didactic ți-a dat un alt repository pentru proiect, folosește adresa lui în comanda `git remote set-url`.
 
 **Rutina zilnică**, după ce ai lucrat:
 
@@ -358,6 +364,9 @@ git add .
 git commit -m "ce am lucrat azi"
 git push
 ```
+
+> [!NOTE]
+> **Copia online este doar o copie de siguranță.** Poți lucra și fără ea: după `git clone`, totul există deja pe calculatorul tău (etapele, soluțiile, istoricul). Copia online te apără doar de pierderea sau schimbarea calculatorului.
 
 #### Rezultat
 
@@ -386,7 +395,33 @@ Commit-ul:
  create mode 100644 api/src/masuratori/masuratori.service.ts
 ```
 
-La primul `git push -u al-meu lucrul-meu`, ultimul rând confirmă legătura: `branch 'lucrul-meu' set up to track 'al-meu/lucrul-meu'.`
+La primul `git push -u origin --all`, Git confirmă legătura pentru fiecare ramură:
+
+```
+branch 'lucrul-meu' set up to track 'origin/lucrul-meu'.
+branch 'main' set up to track 'origin/main'.
+```
+
+Iar `git push origin --tags` trimite cele 15 etape:
+
+```
+ * [new tag]         etapa-00 -> etapa-00
+ * [new tag]         etapa-01 -> etapa-01
+...
+ * [new tag]         etapa-14 -> etapa-14
+```
+
+> [!NOTE]
+> **Dacă profesorul publică o corectură**
+>
+> Repository-ul tău nu mai este legat de cel al îndrumarului. Ca să primești o corectură, adaugi adresa îndrumarului cu numele `curs` și aduci noutățile:
+>
+> ```powershell
+> git remote add curs https://github.com/ieeia-cursuri/HealthMonitor-Aplicatie-proiect.git
+> git fetch curs --tags
+> ```
+>
+> Prima comandă se dă o singură dată. Corecturile ajung în `curs/main`: le vezi cu `git log --oneline main..curs/main`, iar `git switch main`, apoi `git merge curs/main` le aduc în ramura ta `main`.
 
 ### Compară-te cu soluția
 
@@ -432,8 +467,8 @@ Fișierele tale `masuratori.module.ts`, `masuratori.service.ts` și `app.module.
 
 Aceiași pași se pot face și cu butoane:
 
-- **GitHub Desktop** (https://desktop.github.com): *Clone repository*, *Current branch → New branch*, *Commit to lucrul-meu*, apoi *Publish branch* (prima dată) și *Push*. Pentru copia online ai nevoie tot de un fork: dacă nu ai voie să scrii în repository-ul îndrumarului, GitHub Desktop îți propune singur să-l faci.
-- **Panoul Source Control din VS Code** (iconița cu ramificații din bara din stânga): lista fișierelor modificate, butonul **+** (echivalentul lui `git add`), câmpul pentru mesaj și butonul **Commit**, apoi **Publish Branch** prima dată (alegi remote-ul `al-meu`) și **Sync Changes** după aceea (trimite commit-urile noi, ca `git push`). Numele ramurii apare în colțul din stânga jos; un clic pe el te lasă să creezi o ramură sau să schimbi ramura.
+- **GitHub Desktop** (https://desktop.github.com): *Clone repository*, *Current branch → New branch*, *Commit to lucrul-meu*, apoi *Push origin*. Adresa lui `origin` se schimbă și din *Repository → Repository settings → Remote*, cu adresa repository-ului tău.
+- **Panoul Source Control din VS Code** (iconița cu ramificații din bara din stânga): lista fișierelor modificate, butonul **+** (echivalentul lui `git add`), câmpul pentru mesaj și butonul **Commit**, apoi **Sync Changes** (trimite commit-urile noi în repository-ul tău, ca `git push`). Pentru o ramură nouă, încă netrimisă, butonul se numește **Publish Branch**. Numele ramurii apare în colțul din stânga jos; un clic pe el te lasă să creezi o ramură sau să schimbi ramura.
 
 > [!NOTE]
 > **Unde rulezi comenzile git.** Pe Windows, comenzile `git` din această secțiune merg la fel în PowerShell și în **Git Bash**, terminalul instalat odată cu Git (clic dreapta în folder → *Open Git Bash here*). Restul comenzilor din îndrumar sunt scrise pentru PowerShell.

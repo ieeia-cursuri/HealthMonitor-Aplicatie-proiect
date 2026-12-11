@@ -1,0 +1,2 @@
+# Uneltele site-ului cursului (GitHub Pages); nu sunt necesare pentru lectii, baza de date sau Word.
+mkdocs-material==9.8.2

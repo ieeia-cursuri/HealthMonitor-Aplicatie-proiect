@@ -1,0 +1,82 @@
+# Site-ul cursului (GitHub Pages), generat cu MkDocs + tema Material din docs/ si solutii/.
+# Constructie locala: pip install -r scripts/site-requirements.txt ; mkdocs serve
+# Pe GitHub, site-ul se reconstruieste automat la fiecare push pe main (.github/workflows/site.yml).
+site_name: Aplicația web HealthMonitor
+site_description: "Monitorizarea la distanță a pacienților în 14 lucrări: NestJS, Prisma, React, Vite, WebSocket, Docker"
+site_url: https://ieeia-cursuri.github.io/HealthMonitor-Aplicatie-proiect/
+repo_url: https://github.com/ieeia-cursuri/HealthMonitor-Aplicatie-proiect
+repo_name: HealthMonitor-Aplicatie-proiect
+edit_uri: ""
+copyright: Cursuri IEEIA – <a href="https://github.com/ieeia-cursuri">github.com/ieeia-cursuri</a>
+
+docs_dir: docs
+site_dir: _site
+
+theme:
+  name: material
+  language: ro
+  icon:
+    repo: fontawesome/brands/github
+    logo: material/heart-pulse
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Temă întunecată
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Temă luminoasă
+  features:
+    - navigation.indexes
+    - navigation.footer
+    - navigation.top
+    - navigation.tracking
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+
+# pagina de start (din README.md), solutiile, casetele si butoanele etapei: vezi scriptul
+hooks:
+  - scripts/site_hooks.py
+
+extra_css:
+  - assets/site.css
+
+plugins:
+  - search:
+      lang: ro
+
+markdown_extensions:
+  - toc:
+      permalink: true
+      # ancore ca pe GitHub (pastreaza diacriticele), ca sa mearga legaturile din lectii
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: false
+  - pymdownx.inlinehilite
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn

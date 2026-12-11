@@ -24,3 +24,7 @@ Thumbs.db
 AGENTS.md
 .windsurf/
 skills-lock.json
+
+# site-ul generat local cu mkdocs (pe GitHub il construieste workflow-ul site.yml)
+_site/
+__pycache__/

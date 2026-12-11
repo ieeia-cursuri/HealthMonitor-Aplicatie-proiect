@@ -6,7 +6,7 @@ Proiectul se predă așa cum îl va vedea evaluatorul: clonat din repository, pe
 
 ## 14.2 Ce trebuie să știi dinainte
 
-- [Lucrarea 0](00-introducere.md), secțiunea 0.10: grila de evaluare și condiția de acceptare.
+- [Lucrarea 0](00-introducere.md), secțiunea 0.11: grila de evaluare și condiția de acceptare.
 - [Lucrarea 8](08-autentificare-autorizare.md): autentificarea cu bcrypt și JWT, filtrarea pe medic.
 - [Lucrarea 12](12-monitorizare-timp-real.md): alarmele trimise prin WebSocket.
 - [Lucrarea 13](13-livrare-docker.md): sistemul complet în Docker Compose.

@@ -161,17 +161,284 @@ git switch --detach etapa-03            # proiectul la sfarsitul lucrarii 3
 Vrei să rezolvi singur lucrarea următoare și să compari apoi cu soluția?
 
 ```powershell
-git switch -c incercarea-mea etapa-03   # pornesti de la sfarsitul lucrarii 3
+git switch -c lucrul-meu etapa-03       # pornesti de la sfarsitul lucrarii 3
 git diff etapa-03 etapa-04              # dupa ce ai lucrat: ce contine solutia lucrarii 4
 ```
 
-Fără Git: pagina **Releases** a repository-ului → etapa dorită → *Source code (zip)* și documentul Word.
+Fără Git: pagina **Releases** a repository-ului → etapa dorită → *Source code (zip)* și documentul Word. Secțiunea următoare, 0.9, explică pe larg ce înseamnă aceste comenzi și cum îți salvezi munca.
 
 ### Rezultat
 
 La orice tag, aplicația pornește doar cu pașii din `README.md`. Nu există configurări ascunse.
 
-## 0.9 Testele automate
+## 0.9 Cum lucrezi cu etapele și cum îți salvezi munca
+
+Dacă folosești Git pentru prima dată, citește această secțiune înainte de Lucrarea 1. Ea răspunde la trei întrebări: cum ajungi la codul unei etape, cum scrii cod propriu fără să-l pierzi și cum îți compari rezultatul cu soluția.
+
+### Fără Git: citești, descarci, compari
+
+Poți urma îndrumarul și fără să scrii nicio comandă Git:
+
+- **Lecțiile** se citesc direct pe GitHub, în folderul `docs/` al repository-ului [ieeia-cursuri/HealthMonitor-Aplicatie-proiect](https://github.com/ieeia-cursuri/HealthMonitor-Aplicatie-proiect), sau pe site-ul proiectului, https://ieeia-cursuri.github.io/HealthMonitor-Aplicatie-proiect/. Soluțiile temelor (Anexa B) sunt în folderul `solutii/` și pe site, în meniu.
+- **Codul unei etape** se descarcă din pagina **Releases** a repository-ului: alegi etapa (de exemplu `etapa-06`), apoi **Source code (zip)**. În aceeași pagină găsești și documentul Word al îndrumarului, așa cum era la acea etapă.
+- **Diferențele dintre două etape** se văd în browser. De exemplu, tot ce s-a schimbat de la etapa 5 la etapa 6: https://github.com/ieeia-cursuri/HealthMonitor-Aplicatie-proiect/compare/etapa-05...etapa-06. Schimbi numerele din adresă pentru alte etape.
+- **Pentru rulare** ai nevoie de Docker Desktop și de Node.js 24 (instalarea lor este în Lucrarea 1). Baza de date pornește cu `docker compose up -d db`; simulatorul, serverul și interfața se pornesc cu Node.js, cum arată fiecare lucrare. Din Lucrarea 13, toată aplicația (baza, serverul și interfața) pornește și fără Node.js, cu o singură comandă: `docker compose up -d --build`, la http://localhost:8080.
+
+Când vrei să scrii cod propriu, Git devine util: îți păstrează fiecare variantă și îți arată exact prin ce diferă munca ta de soluție.
+
+### Patru noțiuni: commit, tag, ramură, HEAD
+
+#### Teorie
+
+- **Commit** – o „fotografie” a tuturor fișierelor proiectului la un moment dat, cu un mesaj care spune ce s-a schimbat. Commit-urile se înșiră unul după altul și formează **istoricul**. Fiecare are un cod unic, de exemplu `af4c35a`.
+- **Tag** (etichetă) – un **semn de carte fix**, pus pe un commit. `etapa-06` arată mereu același commit: proiectul de la sfârșitul Lucrării 6. Tag-urile îndrumarului nu se mută niciodată.
+- **Ramură** (*branch*) – un **semn de carte care avansează**. Când faci un commit pe o ramură, ramura se mută singură pe commit-ul nou. Ramura principală a repository-ului se numește `main` și conține ultima versiune.
+- **HEAD** – înseamnă **„tu ești aici”**: commit-ul ale cărui fișiere le vezi acum în folder. De obicei, HEAD arată spre o ramură și, prin ea, spre ultimul ei commit.
+
+#### În proiect
+
+Istoricul repository-ului, simplificat. Fiecare `o` este un commit:
+
+```
+  etapa-04   etapa-05   etapa-06   etapa-07          etapa-14
+     |          |          |          |                 |
+ ... o----------o----------o----------o---- ... --------o  <- main  <- HEAD
+```
+
+Fiecare tag arată spre commit-ul de la sfârșitul unei lucrări. `main` arată spre ultimul commit. După `git clone`, HEAD arată spre `main`, deci în folder vezi ultima versiune a proiectului.
+
+#### Rezultat
+
+`git log --oneline --decorate` afișează istoricul, cu tag-urile și ramurile fiecărui commit. De exemplu, primele etape (`git log --oneline --decorate -3 etapa-03`):
+
+```
+af4c35a (tag: etapa-03) Etapa 3: Primul server NestJS
+d084282 (tag: etapa-02) Etapa 2: Programare orientată obiect în TypeScript: simulatorul de senzori
+36edbdf (tag: etapa-01) Etapa 1: Mediul de lucru
+```
+
+### Starea „detached HEAD” și ramura proprie
+
+#### Teorie
+
+`git switch --detach etapa-05` (sau varianta mai veche, `git checkout etapa-05`) mută HEAD pe commit-ul etichetat `etapa-05`, iar fișierele din folder devin cele de la sfârșitul Lucrării 5. Un tag nu avansează, deci HEAD nu mai stă pe o ramură, ci direct pe un commit. Git numește această stare **detached HEAD** („HEAD desprins”):
+
+```
+  etapa-04   etapa-05   etapa-06   etapa-07          etapa-14
+     |          |          |          |                 |
+ ... o----------o----------o----------o---- ... --------o  <- main
+                ^
+               HEAD
+```
+
+Ca să privești proiectul la o etapă, starea aceasta e perfectă. Problema apare dacă scrii cod și faci commit-uri în ea. Commit-urile noi (`A`, `B`) pornesc din `etapa-05`, dar **nicio ramură nu le ține minte**: doar HEAD arată spre ele.
+
+```
+            etapa-05
+                |
+ ... o----------o----------o----------o---- ... --------o  <- main
+                 \
+                  A----B  <- HEAD  (nicio ramură nu le ține minte)
+```
+
+După `git switch main`, HEAD pleacă spre `main`, iar `A` și `B` rămân fără niciun nume. Nu le mai vezi în `git log`, iar Git le șterge singur după o vreme. Git te avertizează, dar avertismentul se trece ușor cu vederea.
+
+#### În proiect
+
+Soluția este să creezi o ramură proprie chiar de la început, într-un singur pas:
+
+```powershell
+git switch -c lucrul-meu etapa-05
+```
+
+`switch -c` (*create*) creează ramura `lucrul-meu` pe commit-ul `etapa-05` și te mută pe ea. Fișierele din folder sunt cele de la sfârșitul Lucrării 5, ca după `--detach`, dar acum lucrezi pe o ramură. Fiecare commit nou o face să avanseze:
+
+```
+            etapa-05
+                |
+ ... o----------o----------o----------o---- ... --------o  <- main
+                 \
+                  A----B  <- lucrul-meu  <- HEAD
+```
+
+> [!NOTE]
+> **Regula de reținut: tag-ul e pentru privit, ramura e pentru lucrat.**
+
+#### Rezultat
+
+Mesajul afișat de `git checkout etapa-05` (Git 2.51), în care Git însuși recomandă `git switch -c`:
+
+```
+Note: switching to 'etapa-05'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+...
+HEAD is now at 270e6d8 Etapa 5: CRUD, validare și documentarea API-ului
+```
+
+`git switch --detach etapa-05` afișează doar ultimul rând, iar `git status` arată starea: `HEAD detached at etapa-05`.
+
+Avertismentul care apare dacă ai făcut totuși un commit în starea *detached HEAD* și pleci spre `main`:
+
+```
+Warning: you are leaving 1 commit behind, not connected to
+any of your branches:
+
+  3bb9625 Incercarea mea
+
+If you want to keep it by creating a new branch, this may be a good time
+to do so with:
+
+ git branch <new-branch-name> 3bb9625
+```
+
+Dacă vezi acest mesaj, munca nu e încă pierdută: rulează imediat comanda propusă, cu un nume de ramură (`git branch salvare 3bb9625`, cu codul din mesajul tău). Iar cu ramura creată de la început:
+
+```
+PS> git switch -c lucrul-meu etapa-05
+Switched to a new branch 'lucrul-meu'
+```
+
+### Cum îți salvezi munca: trei niveluri
+
+#### Teorie
+
+Munca ta poate fi salvată în trei locuri, fiecare mai sigur decât cel dinainte:
+
+| Nivel | Ce faci | Unde ajunge munca | Te apără de |
+|---|---|---|---|
+| 1. Fișierul | **Ctrl+S** în VS Code | pe disc | închiderea editorului |
+| 2. Istoricul local | `git add` + `git commit` | în istoricul Git din folderul proiectului | o modificare greșită: te întorci la orice commit |
+| 3. Copia online | `git push` | pe GitHub, în contul tău | pierderea sau schimbarea calculatorului |
+
+#### În proiect
+
+**Nivelul 2: commit-ul.** Trei comenzi, pe ramura ta:
+
+```powershell
+git status
+git add .
+git commit -m "Lucrarea 6: serviciul masuratorilor"
+```
+
+- `git status` arată ce s-a schimbat de la ultimul commit: fișierele modificate și fișierele noi (*untracked*, pe care Git nu le urmărește încă).
+- `git add .` pregătește toate schimbările din folderul curent (punctul) pentru commit.
+- `git commit -m "..."` face „fotografia”, cu un mesaj scurt despre ce ai lucrat.
+
+> [!NOTE]
+> **Commit-uri dese, ca niște puncte de salvare dintr-un joc.** De fiecare dată când ceva merge (un test trece, o rută răspunde, o pagină se afișează), fă un commit. Dacă după aceea strici ceva, te întorci la ultimul punct bun.
+
+**Nivelul 3: copia online.** Repository-ul îndrumarului se poate doar citi: **nu poți face `git push` în el**. Îți faci deci propria copie pe GitHub, numită **fork**:
+
+1. Intră în cont pe GitHub (unul gratuit e suficient) și deschide https://github.com/ieeia-cursuri/HealthMonitor-Aplicatie-proiect.
+2. Apasă **Fork** (sus, în dreapta), apoi **Create fork**. Pe GitHub apare repository-ul `numele-tau/HealthMonitor-Aplicatie-proiect`, unde `numele-tau` este numele contului tău. Un fork al unui repository public este și el public.
+3. În folderul proiectului de pe calculator, adaugă copia ta ca a doua adresă (*remote*), cu numele `al-meu`, apoi trimite ramura:
+
+```powershell
+git remote add al-meu https://github.com/numele-tau/HealthMonitor-Aplicatie-proiect.git
+git push -u al-meu lucrul-meu
+```
+
+`origin` rămâne adresa îndrumarului, de unde primești etapele. `al-meu` este adresa ta, unde îți salvezi munca. `-u` (*upstream*) ține minte legătura dintre ramura `lucrul-meu` și copia ei online. După aceea, un simplu `git push` e suficient. La primul push, Git îți cere să te autentifici pe GitHub, într-o fereastră a browserului.
+
+> [!NOTE]
+> **Livrabilul temelor** (secțiunea 0.11) se încarcă tot cu `git push`. Dacă cadrul didactic ți-a dat un alt repository pentru proiect, folosește adresa lui în locul fork-ului, în comanda `git remote add`.
+
+**Rutina zilnică**, după ce ai lucrat:
+
+```powershell
+git add .
+git commit -m "ce am lucrat azi"
+git push
+```
+
+#### Rezultat
+
+`git status` după ce ai modificat `api/src/app.module.ts` și ai creat folderul `api/src/masuratori/`:
+
+```
+On branch lucrul-meu
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   api/src/app.module.ts
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	api/src/masuratori/
+
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+Commit-ul:
+
+```
+[lucrul-meu 4c807be] Lucrarea 6: serviciul masuratorilor
+ 3 files changed, 63 insertions(+), 1 deletion(-)
+ create mode 100644 api/src/masuratori/masuratori.module.ts
+ create mode 100644 api/src/masuratori/masuratori.service.ts
+```
+
+La primul `git push -u al-meu lucrul-meu`, ultimul rând confirmă legătura: `branch 'lucrul-meu' set up to track 'al-meu/lucrul-meu'.`
+
+### Compară-te cu soluția
+
+#### În proiect
+
+Ai pornit de la `etapa-05` și ai scris singur partea ghidată a Lucrării 6 (exercițiul „Lucrează singur” din Lucrarea 5). Soluția este tag-ul `etapa-06`:
+
+```powershell
+git diff etapa-06
+git diff --stat etapa-06 -- api/src simulator/src
+```
+
+- `git diff etapa-06` arată, rând cu rând, prin ce diferă fișierele tale de soluția Lucrării 6. Rândurile cu `-` sunt în soluție și lipsesc la tine; rândurile cu `+` sunt la tine și nu sunt în soluție. Ieșirea lungă se parcurge cu săgețile; ieși cu tasta `q`.
+- Diferă și lecțiile, testele, soluțiile și documentul Word, pentru că ele vin odată cu etapa. Ca să vezi doar codul, pune după `--` folderele care te interesează. `--stat` afișează doar lista fișierelor și numărul de rânduri diferite.
+
+Soluția **temei pe proiectul propriu** nu este în cod, ci în Anexa B: `solutii/06-ingestia-masuratorilor.md`, prezentă din `etapa-06` (și pe site). Ea se citește după ce ai încercat singur.
+
+Ca să te muți între versiuni, schimbi ramura:
+
+```powershell
+git switch main
+git switch lucrul-meu
+```
+
+`git switch main` aduce în folder ultima versiune a proiectului, iar `git switch lucrul-meu` te întoarce la munca ta. Fă întâi commit: cu modificări nesalvate în Git, schimbarea ramurii se oprește cu eroarea `Your local changes to the following files would be overwritten by checkout`.
+
+#### Rezultat
+
+`git diff --stat etapa-06 -- api/src simulator/src`, după ce ai scris modulul și serviciul măsurătorilor, dar nu și controllerul, DTO-ul, garda și trimiterea din simulator:
+
+```
+ api/src/masuratori/cheie-dispozitiv.guard.ts | 14 ----------
+ api/src/masuratori/dto/masurare-noua.dto.ts  | 21 ---------------
+ api/src/masuratori/masuratori.controller.ts  | 19 --------------
+ simulator/src/http-sender.ts                 | 39 ----------------------------
+ simulator/src/index.ts                       | 39 +++++-----------------------
+ 5 files changed, 6 insertions(+), 126 deletions(-)
+```
+
+Fișierele tale `masuratori.module.ts`, `masuratori.service.ts` și `app.module.ts` nu apar în listă: sunt identice cu soluția. Mai ai de scris controllerul cu DTO-ul și garda, apoi trimiterea valorilor din simulator.
+
+### Varianta fără linie de comandă
+
+Aceiași pași se pot face și cu butoane:
+
+- **GitHub Desktop** (https://desktop.github.com): *Clone repository*, *Current branch → New branch*, *Commit to lucrul-meu*, apoi *Publish branch* (prima dată) și *Push*. Pentru copia online ai nevoie tot de un fork: dacă nu ai voie să scrii în repository-ul îndrumarului, GitHub Desktop îți propune singur să-l faci.
+- **Panoul Source Control din VS Code** (iconița cu ramificații din bara din stânga): lista fișierelor modificate, butonul **+** (echivalentul lui `git add`), câmpul pentru mesaj și butonul **Commit**, apoi **Publish Branch** prima dată (alegi remote-ul `al-meu`) și **Sync Changes** după aceea (trimite commit-urile noi, ca `git push`). Numele ramurii apare în colțul din stânga jos; un clic pe el te lasă să creezi o ramură sau să schimbi ramura.
+
+> [!NOTE]
+> **Unde rulezi comenzile git.** Pe Windows, comenzile `git` din această secțiune merg la fel în PowerShell și în **Git Bash**, terminalul instalat odată cu Git (clic dreapta în folder → *Open Git Bash here*). Restul comenzilor din îndrumar sunt scrise pentru PowerShell.
+
+## 0.10 Testele automate
 
 ### Teorie
 
@@ -202,7 +469,7 @@ Testele bazei de date (tests/db/):
 TOATE TESTELE AU TRECUT.
 ```
 
-## 0.10 Desfășurare și evaluare
+## 0.11 Desfășurare și evaluare
 
 - Fiecare lucrare are o parte ghidată și o **temă pe proiectul propriu**. Livrabilul se încarcă în repository (commit) înainte de lucrarea următoare.
 - Lecțiile reproduc fragmentele importante ale codului de referință (profilul cardiac). Codul complet este în tag-ul etapei, iar codul pentru varianta proprie îl scrie studentul.
@@ -221,7 +488,7 @@ TOATE TESTELE AU TRECUT.
 | Timp real și livrare | 12–13 | 10% | WebSocket cu camere, Docker Compose complet |
 | Extensia și prezentarea | 14 | 10% | extensia implementată în API și interfață; răspunsuri pe cod |
 
-## 0.11 Pentru cine vine din laboratorul C\#
+## 0.12 Pentru cine vine din laboratorul C\#
 
 Cine a parcurs vechiul laborator HealthMonitor (C#, WinForms) va recunoaște ideile:
 

@@ -125,7 +125,7 @@ Testele pornesc o bază de date separată, în Docker, creată din `sql/` exact 
 node tests/ruleaza.mjs
 ```
 
-Detalii în [lecția 0, secțiunea 0.9](docs/00-introducere.md#09-testele-automate).
+Detalii în [lecția 0, secțiunea 0.10](docs/00-introducere.md#010-testele-automate).
 
 ## Site-ul cursului
 

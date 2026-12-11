@@ -110,12 +110,33 @@ def on_page_markdown(markdown, page, config, files):
     if src == "index.md":
         return markdown
     repo_path = src if src.startswith(SOLUTIONS + "/") else "docs/" + src
+    text = without_code(markdown)
+    if not page.meta.get("title") and not re.search(r"(?m)^# ", text):
+        # pagina incepe cu un titlu de nivel 2 (ex. solutiile-anexa din Word): titlul ei in meniu
+        first = re.search(r"(?m)^#{2,6} +(.+?)\s*#*$", text)
+        if first:
+            page.meta["title"] = first.group(1)
     markdown = rewrite_links(markdown, repo_path, src, config)
     markdown = convert_blocks(markdown)
     lesson = LESSON.match(src)
     if lesson:
         markdown = add_stage_buttons(markdown, lesson.group(1), src, config)
     return markdown
+
+
+def without_code(markdown):
+    """Textul fara blocurile de cod (acolo "# ..." este un comentariu, nu un titlu)."""
+    out, in_fence = [], None
+    for line in markdown.split("\n"):
+        fence = FENCE.match(line)
+        if in_fence:
+            if fence and fence.group(1)[0] == in_fence[0] and len(fence.group(1)) >= len(in_fence):
+                in_fence = None
+        elif fence:
+            in_fence = fence.group(1)
+        else:
+            out.append(line)
+    return "\n".join(out)
 
 
 def rewrite_links(text, repo_path, site_path, config):
